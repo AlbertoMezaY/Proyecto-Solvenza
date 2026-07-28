@@ -1,0 +1,40 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\RutaCampoController;
+use App\Http\Controllers\Api\VisitaCampoController;
+use App\Http\Controllers\Api\DeudorController;
+
+/*
+|--------------------------------------------------------------------------
+| RUTAS PÚBLICAS (Sin autenticación)
+|--------------------------------------------------------------------------
+*/
+// RF-11: Inicio de sesión seguro para el notificador
+Route::post('/login', [AuthController::class, 'login']);
+
+
+/*
+|--------------------------------------------------------------------------
+| RUTAS PROTEGIDAS (Requieren Token de Sanctum)
+|--------------------------------------------------------------------------
+*/
+Route::middleware('auth:sanctum')->group(function () {
+
+    // Cerrar sesión e inactivar token activo
+    Route::post('/logout', [AuthController::class, 'logout']);
+
+    // RF-01 / RF-06: Obtener la ruta del día asignada al notificador logueado
+    Route::get('/ruta-diaria', [RutaCampoController::class, 'obtenerRutaDiaria']);
+
+    // RF-15: Ver detalle completo, saldo y direcciones de un deudor específico
+    Route::get('/deudores/{id}', [DeudorController::class, 'obtenerDetalle']);
+
+    // RF-02, RF-03, RF-09: Registrar una sola visita (GPS, Foto, Promesa, etc.)
+    Route::post('/visitas', [VisitaCampoController::class, 'registrarVisita']);
+
+    // RF-04: Sincronización masiva desde la app móvil (modo offline)
+    Route::post('/visitas/sincronizar-masivo', [VisitaCampoController::class, 'sincronizarMasivo']);
+
+});

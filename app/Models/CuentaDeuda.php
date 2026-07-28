@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Models;
-
+use App\Models\CatalogoEstatus;
 use Illuminate\Database\Eloquent\Model;
 
 class CuentaDeuda extends Model {
@@ -12,4 +12,8 @@ class CuentaDeuda extends Model {
     public function deudor() { return $this->belongsTo(Deudor::class, 'ID_Deudor', 'ID_Deudor'); }
     public function pagos() { return $this->hasMany(Pago::class, 'ID_Cuenta', 'ID_Cuenta'); }
     public function gestiones() { return $this->hasMany(HistorialGestion::class, 'ID_Cuenta', 'ID_Cuenta'); }
+    public function estatus()
+{
+    return $this->belongsTo(CatalogoEstatus::class, 'ID_Estatus', 'ID_Estatus');
+}
 }
