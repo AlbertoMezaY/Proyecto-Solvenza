@@ -1059,6 +1059,7 @@
         },
         {
             "name": "laravel/framework",
+<<<<<<< HEAD
             "version": "v13.22.0",
             "source": {
                 "type": "git",
@@ -1069,6 +1070,18 @@
                 "type": "zip",
                 "url": "https://api.github.com/repos/laravel/framework/zipball/d354afa45334cdac523fbc015f203a78d7e2f5c6",
                 "reference": "d354afa45334cdac523fbc015f203a78d7e2f5c6",
+=======
+            "version": "v13.20.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/laravel/framework.git",
+                "reference": "b9d1bccad5fbc32578dca22566bb11e7c0e545d7"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/laravel/framework/zipball/b9d1bccad5fbc32578dca22566bb11e7c0e545d7",
+                "reference": "b9d1bccad5fbc32578dca22566bb11e7c0e545d7",
+>>>>>>> 6f7a5c68d294cc9f1771a731d5186d8ea1f26a08
                 "shasum": ""
             },
             "require": {
@@ -1282,7 +1295,11 @@
                 "issues": "https://github.com/laravel/framework/issues",
                 "source": "https://github.com/laravel/framework"
             },
+<<<<<<< HEAD
             "time": "2026-07-24T20:38:48+00:00"
+=======
+            "time": "2026-07-14T14:22:22+00:00"
+>>>>>>> 6f7a5c68d294cc9f1771a731d5186d8ea1f26a08
         },
         {
             "name": "laravel/prompts",
@@ -8466,5 +8483,5 @@
         "php": "^8.3"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.9.0"
 }
