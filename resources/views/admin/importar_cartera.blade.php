@@ -83,8 +83,23 @@
                 <p class="text-xs text-gray-500 mt-1">Sube el archivo Excel (.xlsx o .csv) para actualizar las cuentas de los deudores en el sistema.</p>
             </div>
 
-            <!-- Formulario de Subida -->
-            <form action="{{ route('admin.importar.procesar') }}" method="POST" enctype="multipart/form-data" class="bg-[#121212] border border-gray-800 rounded-xl p-8">
+            <!-- ALERTAS DE ÉXITO Y ERROR ACTUALIZADAS -->
+            @if(session('success'))
+                <div id="alerta-mensaje" class="bg-green-500/20 border border-green-500/50 text-green-400 p-4 rounded-lg mb-6 text-sm font-semibold flex items-center space-x-3 shadow-lg transition-opacity duration-500">
+                    <span class="text-lg">✅</span>
+                    <span>{{ session('success') }}</span>
+                </div>
+            @endif
+
+            @if(session('error'))
+                <div id="alerta-mensaje" class="bg-red-500/20 border border-red-500/50 text-red-400 p-4 rounded-lg mb-6 text-sm font-semibold flex items-center space-x-3 shadow-lg transition-opacity duration-500">
+                    <span class="text-lg">❌</span>
+                    <span>{{ session('error') }}</span>
+                </div>
+            @endif
+
+            <!-- Formulario de Subida CORREGIDO -->
+            <form action="{{ route('admin.importar.previsualizar') }}" method="POST" enctype="multipart/form-data" class="bg-[#121212] border border-gray-800 rounded-xl p-8">
                 @csrf
                 
                 <div class="flex items-center justify-center w-full">
@@ -192,6 +207,20 @@
                     actualizarVistaArchivo(files[0].name);
                 }
             }, false);
+
+            // 6. Ocultar alerta automáticamente después de 10 segundos
+            const alerta = document.getElementById('alerta-mensaje');
+            if (alerta) {
+                setTimeout(() => {
+                    // Paso 1: Vuelve la alerta transparente de forma suave
+                    alerta.classList.add('opacity-0'); 
+                    
+                    // Paso 2: Después de 500ms (lo que dura la transición), la quita por completo del espacio
+                    setTimeout(() => {
+                        alerta.style.display = 'none';
+                    }, 500);
+                }, 10000); // 10000 milisegundos = 10 segundos
+            }
         });
     </script>
 </body>
