@@ -25,6 +25,9 @@ Route::middleware('auth:sanctum')->group(function () {
     // Cerrar sesión e inactivar token activo
     Route::post('/logout', [AuthController::class, 'logout']);
 
+    // Obtener datos del perfil del usuario autenticado (solo lectura)
+    Route::get('/perfil', [AuthController::class, 'perfil']);
+
     // RF-01 / RF-06: Obtener la ruta del día asignada al notificador logueado
     Route::get('/ruta-diaria', [RutaCampoController::class, 'obtenerRutaDiaria']);
 
