@@ -25,6 +25,13 @@
                     <span>👥</span>
                     <span>Gestión de Deudores</span>
                 </a>
+                
+                <!-- Botón Agregado: Delegación de Carteras -->
+                <a href="{{ url('/administrador-general/delegacion-carteras') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
+                    <span>⚖️</span>
+                    <span>Delegación de Carteras</span>
+                </a>
+
                 <a href="#" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
                     <span>💳</span>
                     <span>Cuentas y Saldos</span>
