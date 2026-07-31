@@ -4,6 +4,9 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ImportacionController;
 use App\Http\Controllers\DelegacionController;
+use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\GestionUsuarioController;
+
 // Vista de bienvenida
 Route::get('/', function () {
     return view('welcome');
@@ -23,9 +26,9 @@ Route::get('/dashboard', function () {
 // --- MÓDULO ADMINISTRATIVO (SOLVENZA) ---
 
 // 1. Panel de Control General (Dashboard Admin)
-Route::get('/administrador-general', function () {
-    return view('admin.dashboard_admin_gen');
-})->middleware('auth')->name('admin.dashboard');
+Route::get('/administrador-general', [AdminDashboardController::class, 'index'])
+    ->middleware('auth')
+    ->name('admin.dashboard');
 
 // 2. Módulo de Importación de Cartera (Excel)
 Route::get('/administrador-general/importar', function () {
@@ -50,7 +53,27 @@ Route::post('/administrador-general/delegacion-carteras/asignar', [DelegacionCon
     ->middleware('auth')
     ->name('admin.delegacion.asignar');
 
-// 4. Directorio General de Deudores (CRUD - Para desarrollo futuro)
+// 4. Directorio General de Deudores 
 Route::get('/administrador-general/gestion-deudores', function () {
     return view('admin.gestion_deudores'); 
 })->middleware('auth')->name('admin.gestion_deudores');
+
+// 5. Gestión de Usuarios (Directorio de Personal)
+Route::get('/administrador-general/usuarios', [GestionUsuarioController::class, 'index'])
+    ->middleware('auth')
+    ->name('admin.usuarios');
+
+// Ruta POST para guardar el nuevo usuario
+Route::post('/administrador-general/usuarios/guardar', [GestionUsuarioController::class, 'store'])
+    ->middleware('auth')
+    ->name('admin.usuarios.store');
+
+// Ruta PUT para actualizar usuario
+Route::put('/administrador-general/usuarios/actualizar/{id}', [GestionUsuarioController::class, 'update'])
+    ->middleware('auth')
+    ->name('admin.usuarios.update');
+
+// Ruta DELETE para eliminar usuario
+Route::delete('/administrador-general/usuarios/eliminar/{id}', [GestionUsuarioController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('admin.usuarios.destroy');

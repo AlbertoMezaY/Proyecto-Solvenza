@@ -21,12 +21,17 @@
                     <span>Inicio (Dashboard)</span>
                 </a>
                 
-                <a href="#" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
+                <!-- NUEVO BOTÓN: Gestión de Usuarios -->
+                <a href="{{ route('admin.usuarios') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
+                    <span>👨‍💻</span>
+                    <span>Gestión de Usuarios</span>
+                </a>
+                
+                <a href="{{ route('admin.gestion_deudores') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
                     <span>👥</span>
                     <span>Gestión de Deudores</span>
                 </a>
 
-                <!-- NUEVO BOTÓN: Delegación de Carteras -->
                 <a href="{{ route('admin.delegacion') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
                     <span>⚖️</span>
                     <span>Delegación de Carteras</span>
@@ -42,7 +47,6 @@
                     <span>Rutas de Campo</span>
                 </a>
                 
-                <!-- Importar Cartera -->
                 <a href="{{ route('admin.importar') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] border border-transparent hover:border-gray-700 px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300 mt-4">
                     <span>📤</span>
                     <span>Importar Cartera</span>
@@ -93,14 +97,16 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 <div class="bg-[#121212] border border-gray-800 p-6 rounded-xl hover:border-gray-700 transition-all duration-300">
                     <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Total de Cuentas</p>
-                    <h3 class="text-2xl font-bold text-white mt-2 font-mono">0</h3>
+                    <h3 class="text-2xl font-bold text-white mt-2 font-mono">{{ number_format($totalCuentas ?? 0) }}</h3>
                     <span class="text-[10px] text-gray-600">Registradas en el sistema</span>
                 </div>
+                
                 <div class="bg-[#121212] border border-gray-800 p-6 rounded-xl hover:border-gray-700 transition-all duration-300">
                     <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Monto Total en Mora</p>
-                    <h3 class="text-2xl font-bold text-white mt-2 font-mono">$0.00</h3>
+                    <h3 class="text-2xl font-bold text-white mt-2 font-mono">${{ number_format($montoTotalMora ?? 0, 2) }}</h3>
                     <span class="text-[10px] text-red-500/80">Por recuperar</span>
                 </div>
+
                 <div class="bg-[#121212] border border-gray-800 p-6 rounded-xl hover:border-gray-700 transition-all duration-300">
                     <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Promesas de Pago Hoy</p>
                     <h3 class="text-2xl font-bold text-white mt-2 font-mono">0</h3>
