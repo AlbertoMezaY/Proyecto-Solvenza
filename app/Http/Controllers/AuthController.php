@@ -24,7 +24,7 @@ class AuthController extends Controller
             'nombre' => 'required|string|max:255',
             'correo' => 'required|string|email|max:255|unique:usuarios,Correo',
             'password' => 'required|string|min:6',
-            'id_rol' => 'required|exists:roles,ID_Rol', // Corregido a 'id_rol'
+            'id_rol' => 'required|exists:roles,ID_Rol', 
         ]);
 
         // 2. Crear el usuario encriptando su contraseña
@@ -32,12 +32,19 @@ class AuthController extends Controller
             'Nombre' => $request->nombre,
             'Correo' => $request->correo,
             'Password' => Hash::make($request->password),
-            'ID_Rol' => $request->id_rol, // Corregido a $request->id_rol
+            'ID_Rol' => $request->id_rol, 
             'Activo' => true,
         ]);
 
         // 3. Loguear automáticamente al usuario recién registrado
         Auth::login($usuario);
+
+        // 4. Redirección basada en el rol
+        $nombreRol = Auth::user()->rol->Nombre_Rol ?? '';
+
+        if ($nombreRol === 'Administrador General') {
+            return redirect()->route('admin.dashboard');
+        }
 
         return redirect()->route('dashboard');
     }
@@ -60,6 +67,15 @@ class AuthController extends Controller
             }
 
             $request->session()->regenerate();
+
+            // 3. Redirección basada en el rol
+            $nombreRol = Auth::user()->rol->Nombre_Rol ?? '';
+
+            if ($nombreRol === 'Administrador General') {
+                return redirect()->intended('administrador-general');
+            }
+
+            // Si es otro rol, se va al dashboard normal
             return redirect()->intended('dashboard');
         }
 
@@ -70,12 +86,12 @@ class AuthController extends Controller
     }
 
     public function logout(Request $request)
-{
-    Auth::logout();
+    {
+        Auth::logout();
 
-    $request->session()->invalidate();
-    $request->session()->regenerateToken();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
-    return redirect()->route('login');
-}
+        return redirect()->route('login');
+    }
 }

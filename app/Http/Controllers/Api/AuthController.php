@@ -77,4 +77,17 @@ class AuthController extends Controller
             'message' => 'Sesión cerrada correctamente'
         ], 200);
     }
+
+    public function perfil(Request $request)
+    {
+        $usuario = $request->user();
+
+        return response()->json([
+            'id_usuario' => $usuario->ID_Usuario ?? $usuario->id,
+            'nombre'     => $usuario->Nombre ?? $usuario->name ?? 'Sin Nombre',
+            'correo'     => $usuario->Correo ?? $usuario->email ?? '',
+            'id_rol'     => $usuario->ID_Rol ?? $usuario->id_rol ?? 1,
+            'activo'     => (bool) ($usuario->Activo ?? $usuario->activo ?? true),
+        ], 200);
+    }
 }

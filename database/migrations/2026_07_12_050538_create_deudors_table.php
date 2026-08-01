@@ -11,9 +11,17 @@ return new class extends Migration
         Schema::create('deudores', function (Blueprint $table) {
             $table->integer('ID_Deudor')->autoIncrement(); // PK personalizada
             $table->string('Nombre_Completo');
-            $table->string('RFC_CURP')->nullable(); // Nullable por si algún registro inicial viene incompleto
+            $table->string('RFC_CURP')->nullable();
             $table->string('Telefono_Principal')->nullable();
             $table->string('Correo')->nullable();
+            
+            // NUEVOS CAMPOS DEL EXCEL (Datos de ubicación)
+            $table->string('Calle_Numero')->nullable();
+            $table->string('Colonia')->nullable();
+            $table->string('CP')->nullable();
+            $table->decimal('Latitud', 10, 8)->nullable(); // Decimal para coordenadas
+            $table->decimal('Longitud', 11, 8)->nullable(); // Decimal para coordenadas
+
             $table->timestamps();
         });
     }

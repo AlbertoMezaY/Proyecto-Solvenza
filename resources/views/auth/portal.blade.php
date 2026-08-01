@@ -99,15 +99,19 @@
                         <input type="password" name="password" required class="w-full bg-[#1a1a1a] border border-gray-800 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-gray-500 transition-colors duration-300" placeholder="••••••••">
                     </div>
 
-                    <div>
-                        <label class="block text-xs font-medium uppercase tracking-wider text-gray-400 mb-1">Asignar Rol Administrativo</label>
-                        <select name="id_rol" required class="w-full bg-[#1a1a1a] border border-gray-800 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-gray-500 transition-colors duration-300 appearance-none">
-                            <option value="" disabled selected class="text-gray-600">Selecciona un rol...</option>
-                            @foreach($roles as $rol)
-                                <option value="{{ $rol->ID_Rol }}">{{ $rol->Nombre_Rol }}</option>
-                            @endforeach
-                        </select>
-                    </div>
+              <div class="flex flex-col space-y-1">
+    <label for="id_rol" class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Asignar Rol Administrativo</label>
+    <select name="id_rol" id="id_rol" class="w-full bg-[#1a1a1a] border border-gray-800 rounded-md text-gray-300 p-2.5 focus:outline-none focus:border-gray-600 focus:ring-1 focus:ring-gray-600 appearance-none" required>
+        <option value="" disabled selected>Selecciona un rol...</option>
+        @foreach($roles as $rol)
+            <option value="{{ $rol->ID_Rol }}">{{ $rol->Nombre_Rol }}</option>
+        @endforeach
+    </select>
+    
+    @error('id_rol')
+        <small class="text-red-500 text-xs mt-1">{{ $message }}</small>
+    @enderror
+</div>
 
                     <button type="submit" class="w-full bg-transparent border border-gray-700 text-white font-semibold text-sm tracking-wide py-3 rounded-lg hover:bg-white hover:text-black active:scale-[0.99] transition-all duration-300 mt-2">
                         Crear Cuenta
