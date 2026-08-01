@@ -4,16 +4,16 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Usuario;
-use App\Models\CuentaDeuda; // Importamos el modelo de la tabla de cuentas
+use App\Models\CuentaDeuda; 
 
 class DelegacionController extends Controller
 {
-   public function index(Request $request)
+    public function index(Request $request)
     {
         // 1. Traemos a los Abogados
         $abogados = Usuario::where('ID_Rol', 2)->where('Activo', 1)->get();
 
-        // 2. Preparamos la consulta base (incluyendo ahora un leftJoin para saber quién es el abogado si ya está asignado)
+        // 2. Preparamos la consulta base
         $query = CuentaDeuda::select('cuentas_deuda.*', 'deudores.Nombre_Completo', 'abogados.Nombre as Nombre_Abogado')
             ->join('deudores', 'cuentas_deuda.ID_Deudor', '=', 'deudores.ID_Deudor')
             ->leftJoin('usuarios as abogados', 'cuentas_deuda.ID_Usuario_Asignado', '=', 'abogados.ID_Usuario');
@@ -31,8 +31,31 @@ class DelegacionController extends Controller
                 $query->whereNull('cuentas_deuda.ID_Usuario_Asignado');
             }
         } else {
-            // Comportamiento por defecto al entrar a la página: mostrar los que no tienen abogado
+            // Comportamiento por defecto
             $query->whereNull('cuentas_deuda.ID_Usuario_Asignado');
+        }
+
+        // 5. Ordenamiento Alfabético Independiente
+        if ($request->filled('orden_nombre')) {
+            if ($request->orden_nombre == 'az') {
+                $query->orderBy('deudores.Nombre_Completo', 'asc');
+            } elseif ($request->orden_nombre == 'za') {
+                $query->orderBy('deudores.Nombre_Completo', 'desc');
+            }
+        }
+
+        // 6. Ordenamiento por Monto Independiente
+        if ($request->filled('orden_monto')) {
+            if ($request->orden_monto == 'menor_mayor') {
+                $query->orderBy('cuentas_deuda.Saldo_Actual', 'asc');
+            } elseif ($request->orden_monto == 'mayor_menor') {
+                $query->orderBy('cuentas_deuda.Saldo_Actual', 'desc');
+            }
+        }
+
+        // Si no se selecciona ningún orden específico, ordenamos por ID por defecto
+        if (!$request->filled('orden_nombre') && !$request->filled('orden_monto')) {
+            $query->orderBy('cuentas_deuda.ID_Cuenta', 'asc');
         }
 
         $cuentas = $query->get();
@@ -40,7 +63,9 @@ class DelegacionController extends Controller
         // Mandamos los filtros actuales a la vista para que los select no pierdan su valor
         $filtros = [
             'banco' => $request->banco ?? 'Todos',
-            'estado' => $request->estado ?? 'Sin Asignar'
+            'estado' => $request->estado ?? 'Sin Asignar',
+            'orden_nombre' => $request->orden_nombre ?? '',
+            'orden_monto' => $request->orden_monto ?? ''
         ];
 
         return view('admin.gestion_deudores', compact('abogados', 'cuentas', 'filtros'));

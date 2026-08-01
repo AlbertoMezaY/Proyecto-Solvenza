@@ -17,42 +17,42 @@
             </div>
 
             <nav class="p-4 space-y-2">
-    <a href="{{ route('admin.dashboard') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
-        <span>📊</span>
-        <span>Inicio (Dashboard)</span>
-    </a>
-    
-    <!-- NUEVO BOTÓN: Gestión de Usuarios -->
-    <a href="{{ route('admin.usuarios') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
-        <span>👨‍💻</span>
-        <span>Gestión de Usuarios</span>
-    </a>
-    
-    <a href="{{ route('admin.gestion_deudores') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
-        <span>👥</span>
-        <span>Gestión de Deudores</span>
-    </a>
+                <a href="{{ route('admin.dashboard') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
+                    <span>📊</span>
+                    <span>Inicio (Dashboard)</span>
+                </a>
+                
+                <!-- Gestión de Usuarios -->
+                <a href="{{ route('admin.usuarios') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
+                    <span>👨‍💻</span>
+                    <span>Gestión de Usuarios</span>
+                </a>
+                
+                <a href="{{ route('admin.gestion_deudores') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
+                    <span>👥</span>
+                    <span>Gestión de Deudores</span>
+                </a>
 
-    <a href="{{ route('admin.delegacion') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
-        <span>⚖️</span>
-        <span>Delegación de Carteras</span>
-    </a>
-    
-    <a href="#" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
-        <span>💳</span>
-        <span>Cuentas y Saldos</span>
-    </a>
-    
-    <a href="#" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
-        <span>🗺️</span>
-        <span>Rutas de Campo</span>
-    </a>
-    
-    <a href="{{ route('admin.importar') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] border border-transparent hover:border-gray-700 px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300 mt-4">
-        <span>📤</span>
-        <span>Importar Cartera</span>
-    </a>
-</nav>
+                <a href="{{ route('admin.delegacion') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
+                    <span>⚖️</span>
+                    <span>Delegación de Carteras</span>
+                </a>
+                
+                <a href="#" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
+                    <span>💳</span>
+                    <span>Cuentas y Saldos</span>
+                </a>
+                
+                <a href="#" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
+                    <span>🗺️</span>
+                    <span>Rutas de Campo</span>
+                </a>
+                
+                <a href="{{ route('admin.importar') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] border border-transparent hover:border-gray-700 px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300 mt-4">
+                    <span>📤</span>
+                    <span>Importar Cartera</span>
+                </a>
+            </nav>
         </div>
 
         <div class="p-4 border-t border-gray-800 space-y-3">
@@ -102,15 +102,14 @@
                     <span class="text-lg">✅</span> <span>{{ session('success') }}</span>
                 </div>
                 
-                <!-- Script para desaparecer la alerta en 10 segundos -->
                 <script>
                     setTimeout(function() {
                         let alerta = document.getElementById('alerta-exito');
                         if (alerta) {
-                            alerta.style.opacity = '0'; // Se desvanece suavemente
-                            setTimeout(() => alerta.remove(), 1000); // Se elimina del HTML un segundo después
+                            alerta.style.opacity = '0';
+                            setTimeout(() => alerta.remove(), 1000);
                         }
-                    }, 10000); // 10000 milisegundos = 10 segundos
+                    }, 10000);
                 </script>
             @endif
 
@@ -124,9 +123,9 @@
                 </div>
             @endif
 
-            <!-- PANEL DE FILTROS (Actualizado a Formulario GET) -->
-            <form method="GET" action="{{ route('admin.delegacion') }}" class="bg-[#121212] border border-gray-800 rounded-xl p-5 flex flex-col md:flex-row gap-4 items-end mb-6">
-                <div class="w-full md:w-1/3">
+            <!-- PANEL DE FILTROS Y ORDENAMIENTO INDEPENDIENTE -->
+            <form method="GET" action="{{ route('admin.delegacion') }}" class="bg-[#121212] border border-gray-800 rounded-xl p-5 flex flex-col lg:flex-row gap-4 items-end mb-6">
+                <div class="w-full lg:w-1/5">
                     <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">Banco / Cliente</label>
                     <select name="banco" class="w-full bg-black border border-gray-700 text-gray-300 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 outline-none">
                         <option value="Todos" {{ ($filtros['banco'] ?? '') == 'Todos' ? 'selected' : '' }}>Todos los bancos</option>
@@ -135,15 +134,31 @@
                         <option value="Santander" {{ ($filtros['banco'] ?? '') == 'Santander' ? 'selected' : '' }}>Santander</option>
                     </select>
                 </div>
-                <div class="w-full md:w-1/3">
-                    <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">Estado de Asignación</label>
+                <div class="w-full lg:w-1/5">
+                    <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">Estado</label>
                     <select name="estado" class="w-full bg-black border border-gray-700 text-gray-300 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 outline-none">
                         <option value="Sin Asignar" {{ ($filtros['estado'] ?? '') == 'Sin Asignar' ? 'selected' : '' }}>Sin Asignar</option>
                         <option value="Asignado" {{ ($filtros['estado'] ?? '') == 'Asignado' ? 'selected' : '' }}>Asignado</option>
                     </select>
                 </div>
-                <div class="w-full md:w-auto">
-                    <button type="submit" class="w-full md:w-auto bg-[#1a2234] hover:bg-[#232e46] text-blue-400 border border-blue-900/50 font-medium rounded-lg text-sm px-6 py-2.5 flex items-center justify-center space-x-2 transition-all">
+                <div class="w-full lg:w-1/5">
+                    <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">Alfabético</label>
+                    <select name="orden_nombre" class="w-full bg-black border border-gray-700 text-gray-300 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 outline-none">
+                        <option value="">Por defecto</option>
+                        <option value="az" {{ ($filtros['orden_nombre'] ?? '') == 'az' ? 'selected' : '' }}>Nombre: A - Z</option>
+                        <option value="za" {{ ($filtros['orden_nombre'] ?? '') == 'za' ? 'selected' : '' }}>Nombre: Z - A</option>
+                    </select>
+                </div>
+                <div class="w-full lg:w-1/5">
+                    <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">Por Deuda</label>
+                    <select name="orden_monto" class="w-full bg-black border border-gray-700 text-gray-300 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 outline-none">
+                        <option value="">Por defecto</option>
+                        <option value="menor_mayor" {{ ($filtros['orden_monto'] ?? '') == 'menor_mayor' ? 'selected' : '' }}>Menor a Mayor</option>
+                        <option value="mayor_menor" {{ ($filtros['orden_monto'] ?? '') == 'mayor_menor' ? 'selected' : '' }}>Mayor a Menor</option>
+                    </select>
+                </div>
+                <div class="w-full lg:w-auto">
+                    <button type="submit" class="w-full lg:w-auto bg-[#1a2234] hover:bg-[#232e46] text-blue-400 border border-blue-900/50 font-medium rounded-lg text-sm px-6 py-2.5 flex items-center justify-center space-x-2 transition-all">
                         <span>🔍</span> <span>Filtrar</span>
                     </button>
                 </div>
@@ -172,7 +187,6 @@
                             @forelse($cuentas as $cuenta)
                                 <tr class="border-b border-gray-800/50 hover:bg-[#1a1a1a] transition-colors">
                                     <td class="p-4">
-                                        <!-- Checkbox dinámico. El valor es el ID_Cuenta -->
                                         <input type="checkbox" name="cuentas[]" value="{{ $cuenta->ID_Cuenta }}" class="cuenta-checkbox w-4 h-4 rounded bg-black border-gray-700 focus:ring-blue-600 focus:ring-2 accent-blue-600">
                                     </td>
                                     <td class="px-6 py-4 text-gray-500 font-mono">{{ $cuenta->ID_Cuenta }}</td>
@@ -181,12 +195,10 @@
                                     <td class="px-6 py-4 text-gray-400">{{ $cuenta->Banco_Origen ?? 'N/A' }}</td>
                                     <td class="px-6 py-4">
                                         @if($cuenta->ID_Usuario_Asignado)
-                                            <!-- Si tiene abogado asignado, mostramos su nombre en verde -->
                                             <span class="bg-green-900/20 text-green-500 text-[10px] font-bold px-2.5 py-1 rounded border border-green-700/30 uppercase">
                                                 {{ $cuenta->Nombre_Abogado }}
                                             </span>
                                         @else
-                                            <!-- Si no tiene, se queda el aviso original en amarillo -->
                                             <span class="bg-yellow-900/20 text-yellow-500 text-[10px] font-bold px-2.5 py-1 rounded border border-yellow-700/30">
                                                 SIN ASIGNAR
                                             </span>
