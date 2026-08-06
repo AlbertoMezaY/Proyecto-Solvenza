@@ -39,13 +39,16 @@ class AuthController extends Controller
         // 3. Loguear automáticamente al usuario recién registrado
         Auth::login($usuario);
 
-        // 4. Redirección basada en el rol
-        $nombreRol = Auth::user()->rol->Nombre_Rol ?? '';
+        // 4. Redirección basada en el ID del rol (Nuevo código)
+        $idRol = Auth::user()->ID_Rol;
 
-        if ($nombreRol === 'Administrador General') {
+        if ($idRol == 1) { // 1 = Administrador General
             return redirect()->route('admin.dashboard');
+        } elseif ($idRol == 2) { // 2 = Abogado Titular
+            return redirect()->route('abogado.dashboard');
         }
 
+        // Si es otro rol no contemplado, se va al dashboard normal
         return redirect()->route('dashboard');
     }
 
@@ -68,15 +71,17 @@ class AuthController extends Controller
 
             $request->session()->regenerate();
 
-            // 3. Redirección basada en el rol
-            $nombreRol = Auth::user()->rol->Nombre_Rol ?? '';
+            // 3. Redirección basada en el ID del rol (Nuevo código)
+            $idRol = Auth::user()->ID_Rol;
 
-            if ($nombreRol === 'Administrador General') {
-                return redirect()->intended('administrador-general');
+            if ($idRol == 1) { // 1 = Administrador General
+                return redirect()->intended(route('admin.dashboard'));
+            } elseif ($idRol == 2) { // 2 = Abogado Titular
+                return redirect()->intended(route('abogado.dashboard'));
             }
 
             // Si es otro rol, se va al dashboard normal
-            return redirect()->intended('dashboard');
+            return redirect()->intended(route('dashboard'));
         }
 
         // Si falla, regresar con error

@@ -11,27 +11,21 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // 14. create_detalle_rutas_table
         Schema::create('detalle_rutas', function (Blueprint $table) {
-            $table->integer('ID_Detalle')->autoIncrement();
-            
-            // Claves foráneas definidas como INT para coincidir exacto
-            $table->integer('ID_Ruta');
-            $table->foreign('ID_Ruta')
-                  ->references('ID_Ruta')
-                  ->on('rutas_diarias')
-                  ->onDelete('cascade');
-
-            $table->integer('ID_Cuenta');
-            $table->foreign('ID_Cuenta')
-                  ->references('ID_Cuenta')
-                  ->on('cuentas_deuda')
-                  ->onDelete('cascade');
-            
-            // Campos adicionales de control
+            $table->increments('ID_Detalle');
+            $table->unsignedInteger('ID_Ruta');
+            $table->unsignedInteger('ID_Cuenta');
             $table->integer('Orden_Visita')->nullable();
+            $table->unsignedInteger('ID_Quita')->nullable();
+            $table->text('Comentarios')->nullable();
             $table->string('Estado_Visita', 30)->default('Pendiente');
-            
             $table->timestamps();
+
+            // Relaciones
+            $table->foreign('ID_Ruta')->references('ID_Ruta')->on('rutas_diarias')->cascadeOnDelete();
+            $table->foreign('ID_Cuenta')->references('ID_Cuenta')->on('cuentas_deuda');
+            $table->foreign('ID_Quita')->references('ID_Quita')->on('acuerdos_quita')->nullOnDelete();
         });
     }
 

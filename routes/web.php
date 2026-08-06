@@ -6,6 +6,17 @@ use App\Http\Controllers\ImportacionController;
 use App\Http\Controllers\DelegacionController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\GestionUsuarioController;
+use App\Http\Controllers\GestionDeudoresController;
+use App\Http\Controllers\AbogadoController;
+
+// Controladores del Abogado (Dentro de la carpeta Abogado)
+use App\Http\Controllers\Abogado\DeudorController as AbogadoDeudorController;
+use App\Http\Controllers\Abogado\RutaController as AbogadoRutaController;
+use App\Http\Controllers\Abogado\PromesaController as AbogadoPromesaController; 
+
+// Controladores del Administrador apuntando directamente a la raíz de Controllers
+use App\Http\Controllers\PromesaController as AdminPromesaController;
+use App\Http\Controllers\RutaController as AdminRutaController;
 
 // Vista de bienvenida
 Route::get('/', function () {
@@ -18,62 +29,86 @@ Route::post('/register', [AuthController::class, 'register'])->name('register.au
 Route::post('/login', [AuthController::class, 'login'])->name('login.auth');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// --- DASHBOARD GENERAL / GESTORES ---
+// --- DASHBOARD GENERAL ---
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware('auth')->name('dashboard');
 
 // --- MÓDULO ADMINISTRATIVO (SOLVENZA) ---
 
-// 1. Panel de Control General (Dashboard Admin)
+// 1. Panel de Control General
 Route::get('/administrador-general', [AdminDashboardController::class, 'index'])
-    ->middleware('auth')
-    ->name('admin.dashboard');
+    ->middleware('auth')->name('admin.dashboard');
 
-// 2. Módulo de Importación de Cartera (Excel)
+// 2. Módulo de Importación de Cartera
 Route::get('/administrador-general/importar', function () {
     return view('admin.importar_cartera');
 })->middleware('auth')->name('admin.importar');
 
+// Manejo de Previsualización 
 Route::post('/administrador-general/previsualizar', [ImportacionController::class, 'previsualizar'])
-    ->middleware('auth')
-    ->name('admin.importar.previsualizar');
+    ->middleware('auth')->name('admin.importar.previsualizar');
+
+Route::get('/administrador-general/previsualizar', function () {
+    return redirect()->route('admin.importar');
+})->middleware('auth');
 
 Route::post('/administrador-general/procesar', [ImportacionController::class, 'procesar'])
-    ->middleware('auth')
-    ->name('admin.importar.procesar');
+    ->middleware('auth')->name('admin.importar.procesar');
 
-// 3. Módulo de Delegación de Carteras (Asignación a abogados/gestores)
+// 3. Módulo de Delegación
 Route::get('/administrador-general/delegacion-carteras', [DelegacionController::class, 'index'])
-    ->middleware('auth')
-    ->name('admin.delegacion');
-
-// Ruta POST para cuando le den clic al botón "Asignar Cartera"
+    ->middleware('auth')->name('admin.delegacion');
 Route::post('/administrador-general/delegacion-carteras/asignar', [DelegacionController::class, 'asignarMasivo'])
-    ->middleware('auth')
-    ->name('admin.delegacion.asignar');
+    ->middleware('auth')->name('admin.delegacion.asignar');
+Route::post('/admin/delegacion/asignar-aleatorio', [DelegacionController::class, 'asignarAleatorio'])
+    ->name('admin.delegacion.asignarAleatorio');
 
-// 4. Directorio General de Deudores 
-Route::get('/administrador-general/gestion-deudores', function () {
-    return view('admin.gestion_deudores'); 
-})->middleware('auth')->name('admin.gestion_deudores');
+// 4. Módulo de Gestión de Deudores
+Route::get('/administrador-general/gestion-deudores', [GestionDeudoresController::class, 'index'])
+    ->middleware('auth')->name('admin.gestion_deudores');
+Route::put('/administrador-general/gestion-deudores/{id}/reasignar', [GestionDeudoresController::class, 'reasignar'])
+    ->name('gestion_deudores.reasignar');
 
-// 5. Gestión de Usuarios (Directorio de Personal)
+// 5. Gestión de Usuarios
 Route::get('/administrador-general/usuarios', [GestionUsuarioController::class, 'index'])
-    ->middleware('auth')
-    ->name('admin.usuarios');
-
-// Ruta POST para guardar el nuevo usuario
+    ->middleware('auth')->name('admin.usuarios');
 Route::post('/administrador-general/usuarios/guardar', [GestionUsuarioController::class, 'store'])
-    ->middleware('auth')
-    ->name('admin.usuarios.store');
-
-// Ruta PUT para actualizar usuario
+    ->middleware('auth')->name('admin.usuarios.store');
 Route::put('/administrador-general/usuarios/actualizar/{id}', [GestionUsuarioController::class, 'update'])
-    ->middleware('auth')
-    ->name('admin.usuarios.update');
-
-// Ruta DELETE para eliminar usuario
+    ->middleware('auth')->name('admin.usuarios.update');
 Route::delete('/administrador-general/usuarios/eliminar/{id}', [GestionUsuarioController::class, 'destroy'])
-    ->middleware('auth')
-    ->name('admin.usuarios.destroy');
+    ->middleware('auth')->name('admin.usuarios.destroy');
+
+// 6. Nuevas rutas del Administrador (Promesas y Rutas)
+Route::prefix('admin')->middleware(['auth'])->group(function () {
+    // Promesas de Pago 
+    Route::get('/promesas-pago', [AdminPromesaController::class, 'index'])->name('admin.promesas');
+    Route::post('/promesas-pago/{idCuenta}/pagar', [AdminPromesaController::class, 'marcarPagada'])->name('admin.promesas.pagar');
+    Route::post('/promesas-pago/{idCuenta}/incumplir', [AdminPromesaController::class, 'marcarIncumplida'])->name('admin.promesas.incumplir');
+    
+    // Rutas de Campo
+    Route::get('/rutas', [AdminRutaController::class, 'index'])->name('admin.rutas');
+});
+
+// --- MÓDULO ABOGADO TITULAR ---
+Route::middleware(['auth'])->prefix('abogado')->name('abogado.')->group(function () {
+    
+    // Rutas protegidas para las vistas del abogado
+    Route::get('/dashboard', [AbogadoController::class, 'index'])->name('dashboard');
+    
+    // Rutas de Gestión de Deudores
+    Route::get('/deudores', [AbogadoDeudorController::class, 'index'])->name('deudores'); 
+    Route::post('/deudores/actualizar/{idCuenta}', [AbogadoDeudorController::class, 'actualizarEstatus'])->name('deudores.actualizar');
+    
+    // Ruta de Promesas de Pago 
+    Route::get('/promesas-pago', [AbogadoPromesaController::class, 'index'])->name('promesas');
+    
+    // Procesar los pagos e incumplimientos de promesas
+    Route::post('/promesas-pago/{idCuenta}/pagar', [AbogadoPromesaController::class, 'marcarPagada'])->name('promesas.pagar');
+    Route::post('/promesas-pago/{idCuenta}/incumplir', [AbogadoPromesaController::class, 'marcarIncumplida'])->name('promesas.incumplir');
+    
+    // Ruta de Rutas de Campo
+    Route::get('/rutas', [AbogadoRutaController::class, 'index'])->name('rutas');
+    
+});

@@ -34,11 +34,12 @@
                     <span>⚖️</span> <span>Delegación de Carteras</span>
                 </a>
                 
-                <a href="#" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
-                    <span>💳</span> <span>Cuentas y Saldos</span>
+                <!-- ACTIVO: PROMESAS DE PAGO -->
+                <a href="{{ route('admin.promesas') }}" class="flex items-center space-x-3 text-white bg-[#1a1a1a] shadow-sm border border-transparent px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
+                    <span>🤝</span> <span>Promesas de Pago</span>
                 </a>
-                
-                <a href="#" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
+
+                <a href="{{ route('admin.rutas') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] border border-transparent px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
                     <span>🗺️</span> <span>Rutas de Campo</span>
                 </a>
                 

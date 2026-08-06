@@ -8,11 +8,16 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // 4. create_catalogo_estatus_table
         Schema::create('catalogo_estatus', function (Blueprint $table) {
-            $table->integer('ID_Estatus')->autoIncrement(); // PK personalizada
-            $table->string('Nombre_Estatus');
-            $table->string('Etapa'); // Ej. "Preventiva", "Mora Temprana", "Mora Tardía", "Legal"
+            $table->increments('ID_Estatus');
+            $table->string('Nombre_Estatus', 255);
+            $table->unsignedInteger('ID_Etapa')->nullable();
+            $table->text('Descripcion_Accion')->nullable();
             $table->timestamps();
+
+            // Relación
+            $table->foreign('ID_Etapa')->references('ID_Etapa')->on('catalogo_etapas')->nullOnDelete();
         });
     }
 

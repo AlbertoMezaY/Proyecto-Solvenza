@@ -17,42 +17,40 @@
             </div>
 
            <nav class="p-4 space-y-2">
-    <a href="{{ route('admin.dashboard') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
-        <span>📊</span>
-        <span>Inicio (Dashboard)</span>
-    </a>
-    
-    <!-- NUEVO BOTÓN: Gestión de Usuarios -->
-    <a href="{{ route('admin.usuarios') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
-        <span>👨‍💻</span>
-        <span>Gestión de Usuarios</span>
-    </a>
-    
-    <a href="{{ route('admin.gestion_deudores') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
-        <span>👥</span>
-        <span>Gestión de Deudores</span>
-    </a>
+                <a href="{{ route('admin.dashboard') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
+                    <span>📊</span>
+                    <span>Inicio (Dashboard)</span>
+                </a>
+                
+                <a href="{{ route('admin.usuarios') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
+                    <span>👨‍💻</span>
+                    <span>Gestión de Usuarios</span>
+                </a>
+                
+                <a href="{{ route('admin.gestion_deudores') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
+                    <span>👥</span>
+                    <span>Gestión de Deudores</span>
+                </a>
 
-    <a href="{{ route('admin.delegacion') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
-        <span>⚖️</span>
-        <span>Delegación de Carteras</span>
-    </a>
-    
-    <a href="#" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
-        <span>💳</span>
-        <span>Cuentas y Saldos</span>
-    </a>
-    
-    <a href="#" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
-        <span>🗺️</span>
-        <span>Rutas de Campo</span>
-    </a>
-    
-    <a href="{{ route('admin.importar') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] border border-transparent hover:border-gray-700 px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300 mt-4">
-        <span>📤</span>
-        <span>Importar Cartera</span>
-    </a>
-</nav>
+                <a href="{{ route('admin.delegacion') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
+                    <span>⚖️</span>
+                    <span>Delegación de Carteras</span>
+                </a>
+                
+                <!-- ACTIVO: PROMESAS DE PAGO -->
+                <a href="{{ route('admin.promesas') }}" class="flex items-center space-x-3 text-white bg-[#1a1a1a] shadow-sm border border-transparent px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
+                    <span>🤝</span> <span>Promesas de Pago</span>
+                </a>
+
+                <a href="{{ route('admin.rutas') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] border border-transparent px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
+                    <span>🗺️</span> <span>Rutas de Campo</span>
+                </a>
+                
+                <a href="{{ route('admin.importar') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] border border-transparent hover:border-gray-700 px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300 mt-4">
+                    <span>📤</span>
+                    <span>Importar Cartera</span>
+                </a>
+            </nav>
         </div>
 
         <div class="p-4 border-t border-gray-800 space-y-3">
@@ -99,7 +97,6 @@
                         <p class="text-xs text-gray-500 mt-1">Revisa que las columnas coincidan antes de insertar en la Base de Datos.</p>
                     </div>
                     
-                    <!-- Botón de cancelar -->
                     <a href="{{ route('admin.importar') }}" class="text-sm text-red-400 hover:text-red-300 underline underline-offset-4 transition-colors">
                         Cancelar y subir otro archivo
                     </a>
@@ -114,7 +111,6 @@
                                     @if(count($datosMuestra) > 0)
                                         <th class="p-4 font-semibold text-xs uppercase tracking-wider">Fila</th>
                                         
-                                        <!-- Extraemos las llaves (los encabezados reales del Excel) -->
                                         @foreach(array_keys($datosMuestra[0]) as $encabezado)
                                             <th class="p-4 font-semibold text-xs uppercase tracking-wider">
                                                 {{ str_replace('_', ' ', $encabezado) }}
@@ -124,14 +120,11 @@
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-800">
-                                <!-- Iteramos sobre todas las filas, ya no nos saltamos ninguna -->
                                 @foreach($datosMuestra as $indice => $fila)
                                     <tr class="hover:bg-[#1a1a1a]/50 transition-colors">
-                                        <!-- Sumamos 1 al índice para que la vista empiece en Fila 1 -->
                                         <td class="p-4 text-gray-500 font-mono">{{ $indice + 1 }}</td>
                                         
                                         @foreach($fila as $celda)
-                                            <!-- Si la celda está vacía, ponemos el guion -->
                                             <td class="p-4 text-gray-400">{{ $celda ?? '-' }}</td>
                                         @endforeach
                                     </tr>
@@ -141,14 +134,13 @@
                     </div>
                 </div>
 
-                <!-- Formulario Final para Guardar -->
+                <!-- FORMULARIO FINAL (Aquí está la magia) -->
                 <div class="flex justify-end bg-[#121212] p-6 rounded-xl border border-gray-800">
                     <form action="{{ route('admin.importar.procesar') }}" method="POST">
                         @csrf
-                        <!-- Aquí va el secreto: mandamos la ruta del archivo temporal ocultamente -->
                         <input type="hidden" name="ruta_archivo" value="{{ $rutaArchivoTemporal }}">
                         
-                        <button type="submit" class="bg-green-600 hover:bg-green-500 text-white px-8 py-3 rounded-lg font-bold shadow-lg transition-all duration-300 flex items-center space-x-2">
+                        <button type="submit" class="bg-green-600 hover:bg-green-500 text-white px-8 py-3 rounded-lg font-bold shadow-lg transition-all duration-300 flex items-center space-x-2 cursor-pointer">
                             <span>💾</span>
                             <span>Confirmar y Guardar en Base de Datos</span>
                         </button>

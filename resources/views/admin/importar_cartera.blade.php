@@ -17,42 +17,40 @@
             </div>
 
             <nav class="p-4 space-y-2">
-    <a href="{{ route('admin.dashboard') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
-        <span>📊</span>
-        <span>Inicio (Dashboard)</span>
-    </a>
-    
-    <!-- NUEVO BOTÓN: Gestión de Usuarios -->
-    <a href="{{ route('admin.usuarios') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
-        <span>👨‍💻</span>
-        <span>Gestión de Usuarios</span>
-    </a>
-    
-    <a href="{{ route('admin.gestion_deudores') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
-        <span>👥</span>
-        <span>Gestión de Deudores</span>
-    </a>
+                <a href="{{ route('admin.dashboard') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
+                    <span>📊</span>
+                    <span>Inicio (Dashboard)</span>
+                </a>
+                
+                <a href="{{ route('admin.usuarios') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
+                    <span>👨‍💻</span>
+                    <span>Gestión de Usuarios</span>
+                </a>
+                
+                <a href="{{ route('admin.gestion_deudores') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
+                    <span>👥</span>
+                    <span>Gestión de Deudores</span>
+                </a>
 
-    <a href="{{ route('admin.delegacion') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
-        <span>⚖️</span>
-        <span>Delegación de Carteras</span>
-    </a>
-    
-    <a href="#" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
-        <span>💳</span>
-        <span>Cuentas y Saldos</span>
-    </a>
-    
-    <a href="#" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
-        <span>🗺️</span>
-        <span>Rutas de Campo</span>
-    </a>
-    
-    <a href="{{ route('admin.importar') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] border border-transparent hover:border-gray-700 px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300 mt-4">
-        <span>📤</span>
-        <span>Importar Cartera</span>
-    </a>
-</nav>
+                <a href="{{ route('admin.delegacion') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
+                    <span>⚖️</span>
+                    <span>Delegación de Carteras</span>
+                </a>
+                
+                <!-- ACTIVO: PROMESAS DE PAGO -->
+                <a href="{{ route('admin.promesas') }}" class="flex items-center space-x-3 text-white bg-[#1a1a1a] shadow-sm border border-transparent px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
+                    <span>🤝</span> <span>Promesas de Pago</span>
+                </a>
+
+                <a href="{{ route('admin.rutas') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] border border-transparent px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
+                    <span>🗺️</span> <span>Rutas de Campo</span>
+                </a>
+                
+                <a href="{{ route('admin.importar') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] border border-transparent hover:border-gray-700 px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300 mt-4">
+                    <span>📤</span>
+                    <span>Importar Cartera</span>
+                </a>
+            </nav>
         </div>
 
         <div class="p-4 border-t border-gray-800 space-y-3">
@@ -96,7 +94,6 @@
                 <p class="text-xs text-gray-500 mt-1">Sube el archivo Excel (.xlsx o .csv) para actualizar las cuentas de los deudores en el sistema.</p>
             </div>
 
-            <!-- ALERTAS DE ÉXITO Y ERROR ACTUALIZADAS -->
             @if(session('success'))
                 <div id="alerta-mensaje" class="bg-green-500/20 border border-green-500/50 text-green-400 p-4 rounded-lg mb-6 text-sm font-semibold flex items-center space-x-3 shadow-lg transition-opacity duration-500">
                     <span class="text-lg">✅</span>
@@ -111,16 +108,13 @@
                 </div>
             @endif
 
-            <!-- Formulario de Subida CORREGIDO -->
             <form action="{{ route('admin.importar.previsualizar') }}" method="POST" enctype="multipart/form-data" class="bg-[#121212] border border-gray-800 rounded-xl p-8">
                 @csrf
                 
                 <div class="flex items-center justify-center w-full">
-                    <!-- Agregamos un ID al label para detectarlo con JS -->
                     <label id="zona-drop" for="archivo_excel" class="flex flex-col items-center justify-center w-full h-64 border-2 border-gray-700 border-dashed rounded-lg cursor-pointer bg-[#1a1a1a] hover:bg-[#222222] transition-all duration-300 hover:border-gray-500">
                         <div class="flex flex-col items-center justify-center pt-5 pb-6">
                             <span class="text-4xl mb-3" id="icono-archivo">📊</span>
-                            <!-- Agregamos un ID al texto para cambiarlo con JS -->
                             <p id="texto-archivo" class="mb-2 text-sm text-gray-400 text-center px-4"><span class="font-semibold text-white">Haz clic para seleccionar</span> o arrastra y suelta aquí</p>
                             <p class="text-xs text-gray-500">Archivos soportados: XLS, XLSX, CSV</p>
                         </div>
@@ -138,7 +132,6 @@
         </div>
     </main>
 
-  <!-- Script para arrastrar, soltar y previsualizar nombre del archivo -->
     <script>
         document.addEventListener("DOMContentLoaded", function() {
             const zonaDrop = document.getElementById('zona-drop');
@@ -147,7 +140,6 @@
             const iconoArchivo = document.getElementById('icono-archivo');
             const textoOriginal = textoArchivo.innerHTML;
 
-            // Función para actualizar la vista cuando hay un archivo
             const actualizarVistaArchivo = (nombreArchivo) => {
                 iconoArchivo.textContent = '✅'; 
                 textoArchivo.innerHTML = `<span class="font-semibold text-green-400">Archivo listo:</span> <br> <span class="text-white">${nombreArchivo}</span>`;
@@ -155,27 +147,22 @@
                 zonaDrop.classList.remove('border-gray-700', 'bg-[#1a1a1a]');
             };
 
-            // Función para reiniciar el formulario a su estado original
             const resetearVista = () => {
-                inputArchivo.value = ''; // Limpiamos el input de archivos
+                inputArchivo.value = '';
                 iconoArchivo.textContent = '📊';
                 textoArchivo.innerHTML = textoOriginal;
                 zonaDrop.classList.remove('border-green-500', 'bg-[#1a251c]');
                 zonaDrop.classList.add('border-gray-700', 'bg-[#1a1a1a]');
             };
 
-            // NUEVO: Detectar cuando el navegador restaura la página al usar el botón "Atrás"
             window.addEventListener('pageshow', function(event) {
-                // Al cargar o regresar a la página, siempre reiniciamos la vista y el input
                 resetearVista();
             });
 
-            // Limpiamos el input al hacer clic para que siempre detecte si seleccionas el mismo archivo
             inputArchivo.addEventListener('click', function(e) {
                 e.target.value = '';
             });
 
-            // 1. Cuando seleccionan el archivo haciendo clic
             inputArchivo.addEventListener('change', function(e) {
                 if (e.target.files && e.target.files.length > 0) {
                     actualizarVistaArchivo(e.target.files[0].name);
@@ -184,7 +171,6 @@
                 }
             });
 
-            // 2. Prevenir el comportamiento por defecto del navegador al arrastrar
             ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
                 zonaDrop.addEventListener(eventName, previenePorDefecto, false);
             });
@@ -194,7 +180,6 @@
                 e.stopPropagation();
             }
 
-            // 3. Efecto visual al arrastrar encima del recuadro
             ['dragenter', 'dragover'].forEach(eventName => {
                 zonaDrop.addEventListener(eventName, () => {
                     if(!zonaDrop.classList.contains('border-green-500')) {
@@ -203,14 +188,12 @@
                 }, false);
             });
 
-            // 4. Quitar efecto visual si se sale del recuadro
             ['dragleave', 'drop'].forEach(eventName => {
                 zonaDrop.addEventListener(eventName, () => {
                     zonaDrop.classList.remove('border-gray-400', 'bg-[#2a2a2a]');
                 }, false);
             });
 
-            // 5. Manejar el evento de soltar el archivo
             zonaDrop.addEventListener('drop', function(e) {
                 let dt = e.dataTransfer;
                 let files = dt.files;
@@ -221,18 +204,14 @@
                 }
             }, false);
 
-            // 6. Ocultar alerta automáticamente después de 10 segundos
             const alerta = document.getElementById('alerta-mensaje');
             if (alerta) {
                 setTimeout(() => {
-                    // Paso 1: Vuelve la alerta transparente de forma suave
                     alerta.classList.add('opacity-0'); 
-                    
-                    // Paso 2: Después de 500ms (lo que dura la transición), la quita por completo del espacio
                     setTimeout(() => {
                         alerta.style.display = 'none';
                     }, 500);
-                }, 10000); // 10000 milisegundos = 10 segundos
+                }, 10000);
             }
         });
     </script>

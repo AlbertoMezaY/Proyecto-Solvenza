@@ -11,17 +11,20 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // 10. create_promesas_pago_table
         Schema::create('promesas_pago', function (Blueprint $table) {
-    $table->integer('ID_Promesa')->autoIncrement();
-    
-    $table->integer('ID_Cuenta');
-    $table->foreign('ID_Cuenta')->references('ID_Cuenta')->on('cuentas_deuda')->onDelete('cascade');
-    
-    $table->decimal('Monto_Acordado', 15, 2);
-    $table->date('Fecha_Limite');
-    $table->boolean('Cumplida')->default(false);
-    $table->timestamps();
-});
+            $table->increments('ID_Promesa');
+            $table->unsignedInteger('ID_Cuenta');
+            $table->unsignedInteger('ID_Quita')->nullable();
+            $table->decimal('Monto_Acordado', 15, 2);
+            $table->date('Fecha_Limite');
+            $table->boolean('Cumplida')->default(false);
+            $table->timestamps();
+
+            // Relaciones
+            $table->foreign('ID_Cuenta')->references('ID_Cuenta')->on('cuentas_deuda')->cascadeOnDelete();
+            $table->foreign('ID_Quita')->references('ID_Quita')->on('acuerdos_quita')->nullOnDelete();
+        });
     }
 
     /**

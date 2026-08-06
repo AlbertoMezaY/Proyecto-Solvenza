@@ -18,5 +18,14 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RolSeeder::class,
         ]);
+          $this->call([
+            CatalagoBucketsSeeders::class,
+        ]);
+          $this->call([
+            CatalagoEstatusSeeders::class,
+        ]);
+          $this->call([
+            CatalagoEtapasSeeders::class,
+        ]);
     }
 }

@@ -11,17 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // 15. create_evidencias_visita_table
         Schema::create('evidencias_visita', function (Blueprint $table) {
-            $table->integer('ID_Evidencia')->autoIncrement();
-            
-            // Llave foránea hacia visitas_campo
-            $table->integer('ID_Visita');
-            $table->foreign('ID_Visita')->references('ID_Visita')->on('visitas_campo')->onDelete('cascade');
-            
-            $table->string('URL_Foto'); // Ruta del archivo guardado en servidor/storage
-            $table->string('Tipo_Evidencia')->nullable(); // Ej: 'Fachada', 'Notificación', 'Documento', 'Otro'
-            
+            $table->increments('ID_Evidencia');
+            $table->unsignedInteger('ID_Visita'); // Referencia a ID_Detalle en detalle_rutas
+            $table->string('URL_Foto', 255);
+            $table->string('Tipo_Evidencia', 255)->nullable();
             $table->timestamps();
+
+            // Relación
+            $table->foreign('ID_Visita')->references('ID_Detalle')->on('detalle_rutas')->cascadeOnDelete();
         });
     }
 

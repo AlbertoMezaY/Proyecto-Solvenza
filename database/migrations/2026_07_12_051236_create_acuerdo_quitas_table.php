@@ -11,17 +11,18 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // 9. create_acuerdos_quita_table
         Schema::create('acuerdos_quita', function (Blueprint $table) {
-    $table->integer('ID_Quita')->autoIncrement();
-    
-    $table->integer('ID_Cuenta');
-    $table->foreign('ID_Cuenta')->references('ID_Cuenta')->on('cuentas_deuda')->onDelete('cascade');
-    
-    $table->decimal('Monto_Descuento', 15, 2);
-    $table->decimal('Porcentaje', 5, 2); // Permite porcentajes como 35.50%
-    $table->string('Archivo_Carta_Convenio')->nullable();
-    $table->timestamps();
-});
+            $table->increments('ID_Quita');
+            $table->unsignedInteger('ID_Cuenta');
+            $table->decimal('Monto_Descuento', 15, 2);
+            $table->decimal('Porcentaje', 5, 2);
+            $table->string('Archivo_Carta_Convenio', 255)->nullable();
+            $table->timestamps();
+
+            // Relación
+            $table->foreign('ID_Cuenta')->references('ID_Cuenta')->on('cuentas_deuda')->cascadeOnDelete();
+        });
     }
 
     /**

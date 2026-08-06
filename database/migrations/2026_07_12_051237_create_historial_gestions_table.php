@@ -11,20 +11,24 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // 12. create_historial_gestiones_table
         Schema::create('historial_gestiones', function (Blueprint $table) {
-    $table->integer('ID_Gestion')->autoIncrement();
-    
-    $table->integer('ID_Cuenta');
-    $table->foreign('ID_Cuenta')->references('ID_Cuenta')->on('cuentas_deuda')->onDelete('cascade');
-    
-    $table->integer('ID_Usuario'); // Gestor que realizó la acción
-    $table->foreign('ID_Usuario')->references('ID_Usuario')->on('usuarios')->onDelete('restrict');
-    
-    $table->dateTime('Fecha_Hora');
-    $table->string('Tipo_Contacto'); // Ej: Telefónico, WhatsApp, Correo, Campo
-    $table->text('Notas');
-    $table->timestamps();
-});
+            $table->increments('ID_Gestion');
+            $table->unsignedInteger('ID_Cuenta');
+            $table->unsignedInteger('ID_Usuario');
+            $table->timestamp('Fecha_Hora')->useCurrent();
+            $table->string('Tipo_Contacto', 255);
+            $table->string('comentarios', 1000);
+            $table->unsignedInteger('id_estatus_inicial')->nullable();
+            $table->unsignedInteger('id_estatus_final');
+            $table->timestamps();
+
+            // Relaciones
+            $table->foreign('ID_Cuenta')->references('ID_Cuenta')->on('cuentas_deuda')->cascadeOnDelete();
+            $table->foreign('ID_Usuario')->references('ID_Usuario')->on('usuarios');
+            $table->foreign('id_estatus_inicial')->references('ID_Estatus')->on('catalogo_estatus')->nullOnDelete();
+            $table->foreign('id_estatus_final')->references('ID_Estatus')->on('catalogo_estatus');
+        });
     }
 
     /**
