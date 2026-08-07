@@ -2,19 +2,42 @@
 
 @section('content')
 <div class="p-6 relative">
+    
+    @if(session('success'))
+        <div class="mb-4 p-4 bg-green-900/50 border border-green-500 text-green-300 rounded">
+            {{ session('success') }}
+        </div>
+    @endif
+    @if(session('error'))
+        <div class="mb-4 p-4 bg-red-900/50 border border-red-500 text-red-300 rounded">
+            {{ session('error') }}
+        </div>
+    @endif
+
     <div class="mb-6">
         <h1 class="text-2xl font-bold text-white">Rutas de Campo</h1>
         <p class="text-gray-400 text-sm mt-1">Cuentas activas en gestión domiciliaria y máxima presión.</p>
     </div>
 
-    <!-- Barra de Búsqueda -->
+    <!-- Barra de Búsqueda y Filtros -->
     <div class="bg-gray-900 rounded-lg shadow-lg p-4 mb-6 border border-gray-800">
-        <form method="GET" action="{{ route('abogado.rutas') }}" class="flex gap-4 items-end w-full md:w-1/2">
+        <form method="GET" action="{{ route('abogado.rutas') }}" class="flex flex-wrap md:flex-nowrap gap-4 items-end w-full">
             <div class="flex-grow">
                 <label for="nombre" class="block text-gray-400 text-xs font-bold mb-2 uppercase">Nombre Completo</label>
                 <input type="text" name="nombre" id="nombre" value="{{ request('nombre') }}" placeholder="Buscar por nombre..." 
                     class="w-full bg-gray-950 border border-gray-700 text-white text-sm rounded focus:ring-blue-500 focus:border-blue-500 block p-2.5">
             </div>
+            
+            <div class="w-full md:w-56">
+                <label for="estatus" class="block text-gray-400 text-xs font-bold mb-2 uppercase">Estatus Actual</label>
+                <select name="estatus" id="estatus" class="w-full bg-gray-950 border border-gray-700 text-white text-sm rounded focus:ring-blue-500 focus:border-blue-500 block p-2.5">
+                    <option value="Todos">Todos</option>
+                    @foreach($catalogoEstatusRutas as $est)
+                        <option value="{{ $est->ID_Estatus }}" {{ request('estatus') == $est->ID_Estatus ? 'selected' : '' }}>{{ $est->Nombre_Estatus }}</option>
+                    @endforeach
+                </select>
+            </div>
+
             <div class="flex gap-2">
                 <button type="submit" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded transition-colors flex items-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
@@ -52,9 +75,17 @@
                                 {{ $ruta->gestor_campo ?? 'Sin asignar' }}
                             </td>
                             <td class="px-6 py-4">
-                                <span class="px-2 py-1 bg-yellow-900/30 text-yellow-400 text-xs rounded-full border border-yellow-800/50">
-                                    {{ $ruta->estado }}
-                                </span>
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-1 bg-yellow-900/30 text-yellow-400 text-xs rounded-full border border-yellow-800/50">
+                                        {{ $ruta->estado }}
+                                    </span>
+                                    
+                                    @if($ruta->contador_visitas > 0)
+                                        <span class="inline-flex items-center justify-center w-5 h-5 bg-red-900/50 text-red-300 text-xs font-bold rounded-full border border-red-700" title="Ha estado en ruta {{ $ruta->contador_visitas }} vez/veces">
+                                            {{ $ruta->contador_visitas }}
+                                        </span>
+                                    @endif
+                                </div>
                             </td>
                             <td class="px-6 py-4 text-red-400 font-semibold">
                                 ${{ number_format($ruta->deuda_total, 2) }}
@@ -101,7 +132,6 @@
         <!-- Cuerpo del Modal -->
         <div class="p-6 text-sm text-gray-300">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <!-- Columna: Info Deudor -->
                 <div class="bg-gray-950 p-4 rounded-lg border border-gray-800">
                     <h3 class="text-lg font-semibold text-blue-400 mb-4 border-b border-gray-700 pb-2">Datos del Cliente</h3>
                     <ul class="space-y-2">
@@ -115,7 +145,6 @@
                     </ul>
                 </div>
 
-                <!-- Columna: Info Cuenta -->
                 <div class="bg-gray-950 p-4 rounded-lg border border-gray-800">
                     <h3 class="text-lg font-semibold text-red-400 mb-4 border-b border-gray-700 pb-2">Detalles de la Deuda</h3>
                     <ul class="space-y-2">
@@ -137,20 +166,17 @@
                 
                 <div class="flex flex-col gap-4">
                     <div class="flex flex-col md:flex-row items-start gap-4">
-                        <!-- Gestor Asignado -->
                         <div class="w-full md:w-1/2">
                             <label class="block text-gray-400 font-bold mb-2">Gestor de Cobranza Asignado:</label>
                             <input type="text" id="m-gestor" readonly class="w-full bg-gray-800 border border-gray-600 text-gray-300 font-bold text-sm rounded block p-2.5 cursor-not-allowed">
                         </div>
 
-                        <!-- Quita Seleccionada -->
                         <div class="w-full md:w-1/2">
                             <label class="block text-gray-400 font-bold mb-2">Quita / Plan a Ofrecer:</label>
                             <input type="text" id="m-quita-seleccionada" readonly class="w-full bg-gray-800 border border-gray-600 text-green-400 font-bold text-sm rounded block p-2.5 cursor-not-allowed">
                         </div>
                     </div>
 
-                    <!-- Documento Guardado -->
                     <div class="w-full mt-2 bg-gray-900 p-4 rounded-lg border border-gray-700">
                         <h4 class="text-blue-400 font-bold mb-3 border-b border-gray-700 pb-1">Documento Entregado al Gestor</h4>
                         <div id="div-doc-asignado">
@@ -162,13 +188,140 @@
                         </div>
                     </div>
 
-                    <!-- Comentarios de la Asignación -->
                     <div class="w-full mt-2">
                         <label class="block text-gray-400 font-bold mb-2">Comentarios / Notas para la visita:</label>
                         <textarea id="m-comentarios" rows="3" readonly class="w-full bg-gray-800 border border-gray-600 text-gray-300 text-sm rounded block p-2.5 resize-none cursor-not-allowed"></textarea>
                     </div>
                 </div>
             </div>
+
+            <!-- Sección: Resultados de la Última Visita en Campo -->
+            <div id="seccion-resultados-visita" class="mt-6 bg-gray-950 p-4 rounded-lg border border-gray-800 hidden">
+                <h3 class="text-lg font-semibold text-yellow-400 mb-4 border-b border-gray-700 pb-2 flex justify-between items-center">
+                    <span>Resultados de la Última Visita en Campo</span>
+                    <span id="v-fecha" class="text-sm text-gray-400 font-normal"></span>
+                </h3>
+                
+                <div class="flex flex-col gap-4">
+                    <div class="w-full">
+                        <label class="block text-gray-400 font-bold mb-2">Observaciones del Gestor:</label>
+                        <textarea id="v-observaciones" rows="3" readonly class="w-full bg-gray-800 border border-gray-600 text-gray-300 text-sm rounded block p-2.5 resize-none cursor-not-allowed"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-2">
+                        <div class="bg-gray-900 p-3 rounded-lg border border-gray-700 flex flex-col items-center justify-start">
+                            <span class="text-blue-400 font-bold mb-2 text-xs uppercase text-center block w-full">Firma del Contacto</span>
+                            <div id="v-container-firma" class="w-full flex justify-center items-center flex-grow"></div>
+                        </div>
+                        
+                        <div class="bg-gray-900 p-3 rounded-lg border border-gray-700 md:col-span-2">
+                            <span class="text-blue-400 font-bold mb-2 text-xs uppercase block text-center w-full">Evidencias Fotográficas</span>
+                            <div id="v-container-fotos" class="grid grid-cols-2 gap-4 justify-center items-start"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones de Acción (Reasignar a Ruta o Asignar a Legal) -->
+            <div id="div-btn-acciones" class="mt-6 flex justify-end gap-4 hidden">
+                <!-- Botón de Asignar a Legal -->
+                <button type="button" id="btn-mostrar-legal" class="px-6 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded transition-colors flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"></path></svg>
+                    Asignar a Legal
+                </button>
+                <!-- Botón de Reasignar a Ruta -->
+                <button type="button" id="btn-mostrar-reasignacion" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded transition-colors flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    Reasignar a Ruta
+                </button>
+            </div>
+
+            <!-- Formulario de Reasignación a Ruta (Oculto) -->
+            <div id="seccion-reasignacion" class="mt-6 bg-gray-900 p-6 rounded-lg border border-blue-800 shadow-inner hidden">
+                <h3 class="text-lg font-semibold text-blue-400 mb-4 border-b border-gray-700 pb-2">Configurar Nueva Asignación de Ruta</h3>
+                
+                <form id="form-reasignar" method="POST" action="" enctype="multipart/form-data">
+                    @csrf
+                    @method('POST')
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-gray-400 font-bold mb-2">Seleccionar Gestor: <span class="text-red-500">*</span></label>
+                            <select name="id_gestor" required class="w-full bg-gray-800 border border-gray-600 text-white text-sm rounded focus:ring-blue-500 focus:border-blue-500 block p-2.5">
+                                <option value="">Seleccione un gestor...</option>
+                                @foreach($gestores as $gestor)
+                                    <option value="{{ $gestor->ID_Usuario }}">{{ $gestor->Nombre }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-gray-400 font-bold mb-2">Fecha de la Ruta: <span class="text-red-500">*</span></label>
+                            <input type="date" name="fecha_asignacion" required class="w-full bg-gray-800 border border-gray-600 text-white text-sm rounded focus:ring-blue-500 focus:border-blue-500 block p-2.5">
+                        </div>
+
+                        <div>
+                            <label class="block text-gray-400 font-bold mb-2">Seleccionar Quita / Plan (Opcional):</label>
+                            <select id="select-monto-reasignar" name="monto_quita" class="w-full bg-gray-800 border border-gray-600 text-white text-sm rounded focus:ring-blue-500 focus:border-blue-500 block p-2.5">
+                                <option value="">Conservar oferta anterior</option>
+                                <option value="" id="opt-maxima-reasignar">Quita Máxima</option>
+                                <option value="" id="opt-minima-reasignar">Quita Mínima</option>
+                                <option value="manual">Otro monto (Manual)</option>
+                            </select>
+                        </div>
+
+                        <div id="div-monto-manual" class="hidden">
+                            <label class="block text-gray-400 font-bold mb-2">Monto Manual ($): <span class="text-red-500">*</span></label>
+                            <input type="number" step="0.01" id="monto_manual" name="monto_manual" class="w-full bg-gray-800 border border-gray-600 text-white text-sm rounded focus:ring-blue-500 focus:border-blue-500 block p-2.5">
+                        </div>
+
+                        <div>
+                            <label class="block text-gray-400 font-bold mb-2">Cargar Nueva Carta / Documento (Opcional):</label>
+                            <input type="file" name="documento_ruta" accept=".pdf,.doc,.docx" class="w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700">
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label class="block text-gray-400 font-bold mb-2">Comentarios Adicionales (Opcional):</label>
+                            <textarea name="comentarios" rows="2" class="w-full bg-gray-800 border border-gray-600 text-white text-sm rounded focus:ring-blue-500 focus:border-blue-500 block p-2.5 resize-none" placeholder="Instrucciones adicionales para el gestor..."></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 text-right flex justify-end gap-2">
+                        <button type="button" id="btn-cancelar-reasignacion" class="px-6 py-2.5 bg-gray-700 hover:bg-gray-600 text-white font-bold rounded transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded transition-colors">
+                            Guardar Reasignación
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Formulario Asignar a Legal (Oculto) -->
+            <div id="seccion-legal" class="mt-6 bg-gray-900 p-6 rounded-lg border border-purple-800 shadow-inner hidden">
+                <h3 class="text-lg font-semibold text-purple-400 mb-4 border-b border-gray-700 pb-2">Asignar a Despacho Legal</h3>
+                <form id="form-legal" method="POST" action="">
+                    @csrf
+                    @method('POST')
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="md:col-span-2">
+                            <label class="block text-gray-400 font-bold mb-2">Nombre del Despacho: <span class="text-red-500">*</span></label>
+                            <input type="text" name="despacho" required class="w-full bg-gray-800 border border-gray-600 text-white text-sm rounded focus:ring-purple-500 focus:border-purple-500 block p-2.5" placeholder="Ej. Despacho Valeriano">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-gray-400 font-bold mb-2">Comentarios de Asignación: <span class="text-red-500">*</span></label>
+                            <textarea name="comentarios" required rows="3" class="w-full bg-gray-800 border border-gray-600 text-white text-sm rounded focus:ring-purple-500 focus:border-purple-500 block p-2.5 resize-none" placeholder="Motivo de la asignación legal o instrucciones para el despacho..."></textarea>
+                        </div>
+                    </div>
+                    <div class="mt-6 text-right flex justify-end gap-2">
+                        <button type="button" id="btn-cancelar-legal" class="px-6 py-2.5 bg-gray-700 hover:bg-gray-600 text-white font-bold rounded transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="px-6 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded transition-colors">
+                            Confirmar Asignación Legal
+                        </button>
+                    </div>
+                </form>
+            </div>
+
         </div>
     </div>
 </div>
@@ -177,13 +330,58 @@
 document.addEventListener('DOMContentLoaded', function() {
     const modal = document.getElementById('modal-ver-ruta');
     const btnCerrar = document.getElementById('btn-cerrar-modal');
+    
+    // Elementos de Reasignación a Ruta
+    const btnAccionesContainer = document.getElementById('div-btn-acciones');
+    const btnMostrarReasignacion = document.getElementById('btn-mostrar-reasignacion');
+    const seccionReasignacion = document.getElementById('seccion-reasignacion');
+    const btnCancelarReasignacion = document.getElementById('btn-cancelar-reasignacion');
+    const formReasignar = document.getElementById('form-reasignar');
+    
+    // Elementos de Asignación Legal
+    const btnMostrarLegal = document.getElementById('btn-mostrar-legal');
+    const seccionLegal = document.getElementById('seccion-legal');
+    const btnCancelarLegal = document.getElementById('btn-cancelar-legal');
+    const formLegal = document.getElementById('form-legal');
+
+    // Elementos de Quita Manual
+    const selectMontoReasignar = document.getElementById('select-monto-reasignar');
+    const divMontoManual = document.getElementById('div-monto-manual');
+    const inputMontoManual = document.getElementById('monto_manual');
+    const optMaximaReasignar = document.getElementById('opt-maxima-reasignar');
+    const optMinimaReasignar = document.getElementById('opt-minima-reasignar');
+
     const formatterVisual = new Intl.NumberFormat('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    selectMontoReasignar.addEventListener('change', function() {
+        if (this.value === 'manual') {
+            divMontoManual.classList.remove('hidden');
+            inputMontoManual.setAttribute('required', 'required');
+        } else {
+            divMontoManual.classList.add('hidden');
+            inputMontoManual.removeAttribute('required');
+            inputMontoManual.value = '';
+        }
+    });
 
     document.querySelectorAll('.btn-ver-ruta').forEach(button => {
         button.addEventListener('click', function() {
             const data = JSON.parse(this.getAttribute('data-ruta'));
 
-            // 1. Poblado de Datos del Cliente
+            // Reiniciar visibilidad de formularios
+            seccionReasignacion.classList.add('hidden');
+            seccionLegal.classList.add('hidden');
+            btnAccionesContainer.classList.add('hidden');
+            selectMontoReasignar.value = '';
+            divMontoManual.classList.add('hidden');
+            inputMontoManual.removeAttribute('required');
+
+            optMaximaReasignar.value = data.quita_maxima || 0;
+            optMaximaReasignar.textContent = 'Quita Máxima ($' + formatterVisual.format(data.quita_maxima || 0) + ')';
+            optMinimaReasignar.value = data.quita_minima || 0;
+            optMinimaReasignar.textContent = 'Quita Mínima ($' + formatterVisual.format(data.quita_minima || 0) + ')';
+
+            // Poblado de Datos
             document.getElementById('m-nombre').textContent = data.nombre_completo || 'N/A';
             document.getElementById('m-rfc-curp').textContent = (data.RFC_CURP || '') + ' / ' + (data.CURP || 'N/A');
             document.getElementById('m-telefono').textContent = data.Telefono_Principal || 'N/A';
@@ -192,7 +390,6 @@ document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('m-colonia').textContent = data.Colonia || 'N/A';
             document.getElementById('m-cp').textContent = data.CP || 'N/A';
             
-            // 2. Poblado de Detalles de la Deuda
             document.getElementById('m-banco').textContent = data.banco || 'N/A';
             document.getElementById('m-dias').textContent = data.Dias_Mora || '0';
             document.getElementById('m-tarjeta').textContent = data.Numero_Tarjeta || 'N/A';
@@ -201,7 +398,6 @@ document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('m-quita-maxima').textContent = formatterVisual.format(data.quita_maxima || 0);
             document.getElementById('m-quita-minima').textContent = formatterVisual.format(data.quita_minima || 0);
 
-            // 3. Poblado de Datos de Asignación (Solo lectura)
             document.getElementById('m-gestor').value = data.gestor_campo || 'Sin asignar';
             document.getElementById('m-comentarios').value = data.ruta_comentarios || 'Sin comentarios u observaciones registradas.';
             
@@ -211,7 +407,6 @@ document.addEventListener('DOMContentLoaded', function() {
                  document.getElementById('m-quita-seleccionada').value = 'Plan Especial / Sin descuento directo';
             }
 
-            // 4. Lógica del Enlace de Descarga
             const linkDescarga = document.getElementById('link-descarga-doc');
             const noDocText = document.getElementById('no-doc-text');
             const docName = document.getElementById('doc-name');
@@ -220,15 +415,100 @@ document.addEventListener('DOMContentLoaded', function() {
                 linkDescarga.href = '/storage/' + data.ruta_documento;
                 linkDescarga.classList.remove('hidden');
                 noDocText.classList.add('hidden');
-                // Extraer solo el nombre del archivo de la ruta (ej. 'documentos_quitas/archivo.pdf' -> 'archivo.pdf')
-                docName.textContent = data.ruta_documento.split('/').pop();
+                docName.textContent = 'Carta / Convenio';
             } else {
                 linkDescarga.classList.add('hidden');
                 noDocText.classList.remove('hidden');
             }
 
+            // Resultados Visita
+            const sectionVisita = document.getElementById('seccion-resultados-visita');
+            if (data.visita_observaciones || data.visita_firma || data.visita_fotos) {
+                sectionVisita.classList.remove('hidden');
+                document.getElementById('v-observaciones').value = data.visita_observaciones || 'Sin observaciones registradas.';
+                
+                if (data.visita_fecha) {
+                    const d = new Date(data.visita_fecha);
+                    const opciones = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+                    document.getElementById('v-fecha').textContent = d.toLocaleDateString('es-MX', opciones);
+                } else {
+                    document.getElementById('v-fecha').textContent = '';
+                }
+
+                const containerFirma = document.getElementById('v-container-firma');
+                if (data.visita_firma) {
+                    let firmaSrc = data.visita_firma;
+                    if(firmaSrc.startsWith('/Users/')) firmaSrc = 'file://' + firmaSrc;
+                    
+                    containerFirma.innerHTML = `
+                        <div class="w-full h-32 bg-gray-800 flex items-center justify-center rounded border border-gray-600 overflow-hidden">
+                            <img src="${firmaSrc}" alt="Firma" class="w-full h-full object-contain p-2" onerror="this.onerror=null; this.outerHTML='<span class=\\'text-gray-500 text-xs text-center px-2\\'>Simulación Local</span>';">
+                        </div>`;
+                } else {
+                    containerFirma.innerHTML = '<div class="w-full h-32 flex items-center justify-center"><p class="text-gray-500 italic text-xs text-center">Sin firma capturada</p></div>';
+                }
+
+                const containerFotos = document.getElementById('v-container-fotos');
+                containerFotos.innerHTML = '';
+                
+                if (data.visita_fotos) {
+                    const fotosArray = data.visita_fotos.split('@@@');
+                    fotosArray.forEach(fotoData => {
+                        const partes = fotoData.split('|||');
+                        if(partes.length === 2) {
+                            const tipo = partes[0];
+                            let url = partes[1];
+                            if(url.startsWith('/Users/')) url = 'file://' + url;
+                            
+                            containerFotos.innerHTML += `
+                                <div class="text-center flex flex-col items-center justify-between w-full">
+                                    <div class="w-full h-32 bg-gray-800 flex items-center justify-center rounded border border-gray-600 mb-2 overflow-hidden">
+                                        <img src="${url}" alt="${tipo}" class="w-full h-full object-cover" onerror="this.onerror=null; this.outerHTML='<span class=\\'text-gray-500 text-xs text-center px-2\\'>Simulación Local</span>';">
+                                    </div>
+                                    <span class="text-gray-400 text-xs font-semibold px-2 py-1 bg-gray-800 rounded w-full truncate" title="${tipo}">${tipo}</span>
+                                </div>
+                            `;
+                        }
+                    });
+                } else {
+                    containerFotos.innerHTML = '<div class="col-span-2 w-full h-32 flex items-center justify-center"><p class="text-gray-500 italic text-xs text-center">Sin fotografías capturadas</p></div>';
+                }
+
+            } else {
+                sectionVisita.classList.add('hidden');
+            }
+
+            // Mostrar los botones SOLO si el estatus es Carta Entregada o No Localizado
+            if (data.estado === 'Carta Entregada' || data.estado === 'No Localizado') {
+                btnAccionesContainer.classList.remove('hidden');
+                formReasignar.action = `/abogado/rutas/reasignar/${data.ID_Cuenta}`;
+                formLegal.action = `/abogado/rutas/legal/${data.ID_Cuenta}`;
+            }
+
             modal.classList.remove('hidden');
         });
+    });
+
+    // Lógica mostrar formulario reasignación
+    btnMostrarReasignacion.addEventListener('click', function() {
+        seccionReasignacion.classList.remove('hidden');
+        btnAccionesContainer.classList.add('hidden');
+    });
+
+    btnCancelarReasignacion.addEventListener('click', function() {
+        seccionReasignacion.classList.add('hidden');
+        btnAccionesContainer.classList.remove('hidden');
+    });
+
+    // Lógica mostrar formulario legal
+    btnMostrarLegal.addEventListener('click', function() {
+        seccionLegal.classList.remove('hidden');
+        btnAccionesContainer.classList.add('hidden');
+    });
+
+    btnCancelarLegal.addEventListener('click', function() {
+        seccionLegal.classList.add('hidden');
+        btnAccionesContainer.classList.remove('hidden');
     });
 
     // Cerrar Modal

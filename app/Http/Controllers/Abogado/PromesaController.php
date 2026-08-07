@@ -23,7 +23,7 @@ class PromesaController extends Controller
             )
             ->groupBy('ID_Cuenta');
 
-        // NUEVO: Subconsulta para traer el último comentario de la gestión
+        // Subconsulta para traer el último comentario de la gestión
         $subqueryComentarios = DB::table('historial_gestiones as h1')
             ->select('h1.ID_Cuenta', 'h1.comentarios as ultimo_comentario')
             ->whereRaw('h1.ID_Gestion = (SELECT MAX(h2.ID_Gestion) FROM historial_gestiones as h2 WHERE h2.ID_Cuenta = h1.ID_Cuenta)');
@@ -64,7 +64,16 @@ class PromesaController extends Controller
                 'quitas_resumen.quita_minima',
                 'comentarios_historial.ultimo_comentario'
             )
-            ->where('cuentas_deuda.ID_Usuario_Asignado', $abogadoId)
+            // LÓGICA DE VISIBILIDAD ACTUALIZADA: Muestra si estás asignado O si has gestionado la cuenta antes
+            ->where(function ($q) use ($abogadoId) {
+                $q->where('cuentas_deuda.ID_Usuario_Asignado', $abogadoId)
+                  ->orWhereExists(function ($sub) use ($abogadoId) {
+                      $sub->select(DB::raw(1))
+                          ->from('historial_gestiones')
+                          ->whereColumn('historial_gestiones.ID_Cuenta', 'cuentas_deuda.ID_Cuenta')
+                          ->where('historial_gestiones.ID_Usuario', $abogadoId);
+                  });
+            })
             ->where('cuentas_deuda.ID_Estatus', '!=', 18); // Ocultar pagadas
 
         // Barra de búsqueda por nombre
@@ -122,7 +131,6 @@ class PromesaController extends Controller
         }
     }
 
-    // NUEVO METODO: Marcar Promesa como Rota
     public function marcarIncumplida(Request $request, $idCuenta)
     {
         try {

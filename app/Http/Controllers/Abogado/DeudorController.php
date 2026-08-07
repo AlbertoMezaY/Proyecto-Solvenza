@@ -109,6 +109,7 @@ class DeudorController extends Controller
                   });
             })
             ->select(
+                'deudores.ID_Deudor', 
                 'cuentas_deuda.ID_Cuenta',
                 'cuentas_deuda.ID_Usuario_Asignado',
                 'deudores.Nombre_completo as nombre_completo',
@@ -224,6 +225,61 @@ class DeudorController extends Controller
         return view('abogado.deudores', compact('deudores', 'catalogoEstatus', 'catalogoEstatusModal', 'bancos', 'gestores', 'estadosBloqueados'));
     }
 
+    // NUEVO MÉTODO PARA ACTUALIZAR ÚNICAMENTE LOS DATOS DE CONTACTO Y DIRECCIÓN
+    public function actualizarDatos(Request $request, $idCuenta)
+    {
+        $request->validate([
+            'nuevo_telefono' => 'nullable|string|max:50',
+            'nuevo_correo' => 'nullable|email|max:255',
+            'nueva_calle' => 'nullable|string|max:255',
+            'nueva_colonia' => 'nullable|string|max:255',
+            'nuevo_cp' => 'nullable|string|max:10',
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            $cuentaActual = DB::table('cuentas_deuda')->where('ID_Cuenta', $idCuenta)->first();
+            if (!$cuentaActual) {
+                throw new \Exception('La cuenta no existe.');
+            }
+            
+            $idDeudor = $cuentaActual->ID_Deudor;
+
+            // 1. Actualizar tabla Deudores
+            $datosDeudorUpdate = [];
+            if ($request->filled('nuevo_telefono')) $datosDeudorUpdate['Telefono_Principal'] = $request->nuevo_telefono;
+            if ($request->filled('nuevo_correo')) $datosDeudorUpdate['Correo'] = $request->nuevo_correo;
+
+            if (!empty($datosDeudorUpdate)) {
+                DB::table('deudores')->where('ID_Deudor', $idDeudor)->update($datosDeudorUpdate);
+            }
+
+            // 2. Actualizar tabla Direcciones
+            $datosDireccionUpdate = [];
+            if ($request->filled('nueva_calle')) $datosDireccionUpdate['Calle_Numero'] = $request->nueva_calle;
+            if ($request->filled('nueva_colonia')) $datosDireccionUpdate['Colonia'] = $request->nueva_colonia;
+            if ($request->filled('nuevo_cp')) $datosDireccionUpdate['CP'] = $request->nuevo_cp;
+
+            if (!empty($datosDireccionUpdate)) {
+                $existeDireccion = DB::table('direcciones')->where('ID_Deudor', $idDeudor)->exists();
+                if ($existeDireccion) {
+                    DB::table('direcciones')->where('ID_Deudor', $idDeudor)->update($datosDireccionUpdate);
+                } else {
+                    $datosDireccionUpdate['ID_Deudor'] = $idDeudor;
+                    DB::table('direcciones')->insert($datosDireccionUpdate);
+                }
+            }
+
+            DB::commit();
+            return redirect()->back()->with('success', 'Los datos del cliente se actualizaron correctamente.');
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()->with('error', 'Ocurrió un error al actualizar los datos: ' . $e->getMessage());
+        }
+    }
+
     public function actualizarEstatus(Request $request, $idCuenta)
     {
         $request->validate([
@@ -313,36 +369,37 @@ class DeudorController extends Controller
             
             // --- LÓGICA DE NEGOCIO Y ESTATUS ---
             
-            // 1. Derivaciones a Ruta y 'En Ruta' directo
             if ($isEnRuta || $isDerivacionRuta) {
                 if ($request->filled('id_gestor')) {
                     $idUsuarioAsignado = $request->id_gestor;
 
-                    if ($isEnRuta) {
-                        $rutaDiaria = DB::table('rutas_diarias')
-                            ->where('ID_Usuario_Campo', $idUsuarioAsignado)
-                            ->whereDate('Fecha_Asignacion', now()->toDateString())
-                            ->first();
+                    $rutaDiaria = DB::table('rutas_diarias')
+                        ->where('ID_Usuario_Campo', $idUsuarioAsignado)
+                        ->whereDate('Fecha_Asignacion', now()->toDateString())
+                        ->first();
 
-                        if ($rutaDiaria) {
-                            $idRuta = $rutaDiaria->ID_Ruta;
-                        } else {
-                            $idRuta = DB::table('rutas_diarias')->insertGetId([
-                                'ID_Usuario_Campo'  => $idUsuarioAsignado,
-                                'ID_Usuario_Asigno' => Auth::id(),
-                                'Fecha_Asignacion'  => now(),
-                                'ID_Estatus'        => $estatus->ID_Estatus
-                            ]);
-                        }
+                    if ($rutaDiaria) {
+                        $idRuta = $rutaDiaria->ID_Ruta;
+                    } else {
+                        $idEstatusRuta = $isDerivacionRuta ? 
+                            DB::table('catalogo_estatus')->where('Nombre_Estatus', 'En Ruta')->value('ID_Estatus') : 
+                            $estatus->ID_Estatus;
 
-                        DB::table('detalle_rutas')->insert([
-                            'ID_Ruta'      => $idRuta,
-                            'ID_Cuenta'    => $idCuenta,
-                            'Orden_Visita' => $estatus->ID_Estatus,
-                            'ID_Quita'     => $idQuitaAsignada,
-                            'Comentarios'  => $request->comentarios
+                        $idRuta = DB::table('rutas_diarias')->insertGetId([
+                            'ID_Usuario_Campo'  => $idUsuarioAsignado,
+                            'Fecha_Asignacion'  => now(),
+                            'ID_Estatus'        => $idEstatusRuta
                         ]);
                     }
+
+                    DB::table('detalle_rutas')->insert([
+                        'ID_Ruta'           => $idRuta,
+                        'ID_Cuenta'         => $idCuenta,
+                        'ID_Usuario_Asigno' => Auth::id(), 
+                        'Orden_Visita'      => $estatus->ID_Estatus,
+                        'ID_Quita'          => $idQuitaAsignada,
+                        'Comentarios'       => $request->comentarios
+                    ]);
                 }
 
                 if ($isDerivacionRuta) {
@@ -353,14 +410,12 @@ class DeudorController extends Controller
                     }
                 }
             }
-            // 2. Revisión Legal, Incobrable, Pagada
             elseif (in_array($estatus->Nombre_Estatus, ['Revisión Legal', 'Cuenta Incobrable', 'Cuenta Pagada'])) {
                 $idUsuarioAsignado = null; 
                 if ($estatus->Nombre_Estatus === 'Revisión Legal' && $request->filled('despacho')) {
                     $comentarioFinal = "Despacho asignado: " . $request->despacho . " | " . $comentarioFinal;
                 }
             }
-            // 3. Promesa de Pago
             elseif ($estatus->Nombre_Estatus === 'Promesa de Pago') {
                 if (!$wasPromesaDePago) {
                     if (!$request->filled('monto_acordado') || !$request->filled('fecha_limite_pago')) {
@@ -378,8 +433,6 @@ class DeudorController extends Controller
                 }
             }
 
-            // Contador de Intentos y Estatus Base
-            // NUEVO: Ya no se concatena la palabra "Intento X" en Estatus_Descripcion
             $nuevoEstatusDescripcion = $estatus->Nombre_Estatus;
 
             $estatusContador = [
@@ -413,12 +466,11 @@ class DeudorController extends Controller
                 } 
             }
 
-            // Actualización Cuenta
             DB::table('cuentas_deuda')
                 ->where('ID_Cuenta', $idCuenta)
                 ->update([
                     'ID_Estatus'          => $idEstatusParaCuenta,
-                    'Estatus_Descripcion' => $nuevoEstatusDescripcion, // Guarda limpio el estatus sin el número
+                    'Estatus_Descripcion' => $nuevoEstatusDescripcion,
                     'ID_Usuario_Asignado' => $idUsuarioAsignado,
                     'updated_at'          => now()
                 ]);
@@ -437,7 +489,6 @@ class DeudorController extends Controller
 
             DB::commit();
 
-            // --- REDIRECCIONES ---
             if ($wasPromesaDePago) {
                 return redirect('/abogado/cuentas')->with('success', 'Gestión procesada. Redirigido a Cuentas y Saldos.');
             }

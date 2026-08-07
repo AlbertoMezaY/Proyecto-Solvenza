@@ -101,6 +101,9 @@ Route::middleware(['auth'])->prefix('abogado')->name('abogado.')->group(function
     Route::get('/deudores', [AbogadoDeudorController::class, 'index'])->name('deudores'); 
     Route::post('/deudores/actualizar/{idCuenta}', [AbogadoDeudorController::class, 'actualizarEstatus'])->name('deudores.actualizar');
     
+    // NUEVA RUTA PARA ACTUALIZAR SOLO LOS DATOS DEL CLIENTE
+    Route::put('/deudores/actualizar-datos/{idCuenta}', [AbogadoDeudorController::class, 'actualizarDatos'])->name('deudores.actualizar_datos');
+    
     // Ruta de Promesas de Pago 
     Route::get('/promesas-pago', [AbogadoPromesaController::class, 'index'])->name('promesas');
     
@@ -110,5 +113,11 @@ Route::middleware(['auth'])->prefix('abogado')->name('abogado.')->group(function
     
     // Ruta de Rutas de Campo
     Route::get('/rutas', [AbogadoRutaController::class, 'index'])->name('rutas');
+
+    // NUEVA RUTA AGREGADA PARA LA REASIGNACIÓN DE RUTAS
+    Route::post('/rutas/reasignar/{idCuenta}', [AbogadoRutaController::class, 'reasignar'])->name('rutas.reasignar');
+    
+    // NUEVA RUTA AGREGADA PARA LA ASIGNACIÓN A LEGAL DESDE RUTAS
+    Route::post('/rutas/legal/{idCuenta}', [AbogadoRutaController::class, 'asignarLegal'])->name('rutas.legal');
     
 });

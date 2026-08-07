@@ -110,7 +110,6 @@
                 </thead>
                 <tbody class="divide-y divide-gray-800">
                     @forelse($deudores as $deudor)
-                        <!-- Toda la fila es clickeable y abrirá el historial -->
                         <tr class="btn-ver-historial cursor-pointer hover:bg-gray-800/50 transition-colors duration-200" data-deudor="{{ json_encode($deudor) }}">
                             <td class="px-6 py-4 font-medium text-white">{{ $deudor->nombre_completo }}</td>
                             <td class="px-6 py-4 text-red-400 font-semibold">
@@ -135,7 +134,6 @@
                                 @endphp
                                 
                                 @if($intentos > 0)
-                                    <!-- Ya no es un botón, es solo un indicador visual -->
                                     <span class="inline-flex items-center justify-center w-6 h-6 bg-blue-900/50 text-blue-300 text-xs font-bold rounded-full border border-blue-700" title="{{ $intentos }} intento(s) registrado(s)">
                                         {{ $intentos }}
                                     </span>
@@ -175,7 +173,7 @@
 
 <!-- Modal Overlay - Gestión de Cuenta -->
 <div id="modal-gestion" class="fixed inset-0 z-50 hidden bg-black bg-opacity-70 flex justify-center items-center overflow-y-auto p-4">
-    <div class="bg-gray-900 border border-gray-700 rounded-lg shadow-2xl w-full max-w-5xl my-auto">
+    <div class="bg-gray-900 border border-gray-700 rounded-lg shadow-2xl w-full max-w-5xl my-auto relative">
         <!-- Header del Modal -->
         <div class="flex justify-between items-center border-b border-gray-700 p-4">
             <h2 class="text-xl font-bold text-white">Gestión de Cuenta</h2>
@@ -184,21 +182,68 @@
             </button>
         </div>
 
-        <!-- Cuerpo del Modal -->
         <div class="p-6 text-sm text-gray-300">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <!-- Columna: Info Deudor -->
-                <div class="bg-gray-950 p-4 rounded-lg border border-gray-800">
-                    <h3 class="text-lg font-semibold text-blue-400 mb-4 border-b border-gray-700 pb-2">Datos del Cliente</h3>
-                    <ul class="space-y-2">
-                        <li><span class="font-bold text-gray-500">Nombre:</span> <span id="m-nombre"></span></li>
-                        <li><span class="font-bold text-gray-500">RFC/CURP:</span> <span id="m-rfc-curp"></span></li>
-                        <li><span class="font-bold text-gray-500">Teléfono:</span> <span id="m-telefono"></span></li>
-                        <li><span class="font-bold text-gray-500">Correo:</span> <span id="m-correo"></span></li>
-                        <li><span class="font-bold text-gray-500">Calle/Núm:</span> <span id="m-calle"></span></li>
-                        <li><span class="font-bold text-gray-500">Colonia:</span> <span id="m-colonia"></span></li>
-                        <li><span class="font-bold text-gray-500">Código Postal:</span> <span id="m-cp"></span></li>
-                    </ul>
+                
+                <!-- Columna: Info Deudor (FORMULARIO SEPARADO PARA DATOS) -->
+                <div class="bg-gray-950 p-4 rounded-lg border border-gray-800 relative">
+                    <form id="form-actualizar-datos" method="POST" action="">
+                        @csrf
+                        @method('PUT')
+                        <div class="flex justify-between items-center mb-4 border-b border-gray-700 pb-2">
+                            <h3 class="text-lg font-semibold text-blue-400">Datos del Cliente</h3>
+                            <button type="button" id="btn-editar-datos" class="text-gray-400 hover:text-blue-400 transition" title="Editar Información">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                            </button>
+                        </div>
+                        
+                        <!-- Vista Modo Lectura -->
+                        <ul id="vista-lectura-datos" class="space-y-2">
+                            <li><span class="font-bold text-gray-500">Nombre:</span> <span id="m-nombre"></span></li>
+                            <li><span class="font-bold text-gray-500">RFC/CURP:</span> <span id="m-rfc-curp"></span></li>
+                            <li><span class="font-bold text-gray-500">Teléfono:</span> <span id="m-telefono"></span></li>
+                            <li><span class="font-bold text-gray-500">Correo:</span> <span id="m-correo"></span></li>
+                            <li><span class="font-bold text-gray-500">Calle/Núm:</span> <span id="m-calle"></span></li>
+                            <li><span class="font-bold text-gray-500">Colonia:</span> <span id="m-colonia"></span></li>
+                            <li><span class="font-bold text-gray-500">Código Postal:</span> <span id="m-cp"></span></li>
+                        </ul>
+
+                        <!-- Vista Modo Edición (Oculta por defecto) -->
+                        <div id="vista-edicion-datos" class="space-y-3 hidden">
+                            <div>
+                                <label class="block text-gray-500 text-xs font-bold mb-1">Nombre (No modificable)</label>
+                                <input type="text" id="edit-nombre" readonly class="w-full bg-gray-900 border border-gray-700 text-gray-500 text-xs rounded p-2 cursor-not-allowed">
+                            </div>
+                            <div>
+                                <label class="block text-gray-500 text-xs font-bold mb-1">RFC / CURP (No modificable)</label>
+                                <input type="text" id="edit-rfc" readonly class="w-full bg-gray-900 border border-gray-700 text-gray-500 text-xs rounded p-2 cursor-not-allowed">
+                            </div>
+                            <div>
+                                <label class="block text-gray-400 text-xs font-bold mb-1">Teléfono</label>
+                                <input type="text" id="edit-telefono" name="nuevo_telefono" class="w-full bg-gray-800 border border-gray-600 text-white text-xs rounded focus:ring-blue-500 focus:border-blue-500 block p-2">
+                            </div>
+                            <div>
+                                <label class="block text-gray-400 text-xs font-bold mb-1">Correo</label>
+                                <input type="email" id="edit-correo" name="nuevo_correo" class="w-full bg-gray-800 border border-gray-600 text-white text-xs rounded focus:ring-blue-500 focus:border-blue-500 block p-2">
+                            </div>
+                            <div>
+                                <label class="block text-gray-400 text-xs font-bold mb-1">Calle y Número</label>
+                                <input type="text" id="edit-calle" name="nueva_calle" class="w-full bg-gray-800 border border-gray-600 text-white text-xs rounded focus:ring-blue-500 focus:border-blue-500 block p-2">
+                            </div>
+                            <div>
+                                <label class="block text-gray-400 text-xs font-bold mb-1">Colonia</label>
+                                <input type="text" id="edit-colonia" name="nueva_colonia" class="w-full bg-gray-800 border border-gray-600 text-white text-xs rounded focus:ring-blue-500 focus:border-blue-500 block p-2">
+                            </div>
+                            <div>
+                                <label class="block text-gray-400 text-xs font-bold mb-1">Código Postal</label>
+                                <input type="text" id="edit-cp" name="nuevo_cp" class="w-full bg-gray-800 border border-gray-600 text-white text-xs rounded focus:ring-blue-500 focus:border-blue-500 block p-2">
+                            </div>
+                            <div class="text-right flex justify-end gap-2 mt-4">
+                                <button type="button" id="btn-cancelar-edicion" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white text-xs font-bold rounded transition-colors">Cancelar</button>
+                                <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded transition-colors">Guardar Datos</button>
+                            </div>
+                        </div>
+                    </form>
                 </div>
 
                 <!-- Columna: Info Cuenta -->
@@ -217,7 +262,7 @@
                 </div>
             </div>
 
-            <!-- Sección de Formulario de Actualización -->
+            <!-- Sección de Formulario de Actualización Estatus -->
             <div class="mt-6 bg-gray-950 p-4 rounded-lg border border-gray-800">
                 <h3 class="text-lg font-semibold text-green-400 mb-4 border-b border-gray-700 pb-2">Actualizar Estatus</h3>
                 
@@ -225,7 +270,6 @@
                     @csrf
                     @method('POST')
                     <div class="flex flex-col gap-4">
-                        
                         <div class="flex flex-col md:flex-row items-start gap-4">
                             <!-- Select Estatus -->
                             <div class="w-full md:w-1/2">
@@ -279,7 +323,7 @@
                             
                             <!-- Modo Lectura Documento -->
                             <div id="div-doc-lectura" class="hidden mt-4 pt-3 border-t border-gray-700">
-                                <p class="text-gray-400 text-sm">Documento guardado para: <span id="m-quita-seleccionada" class="text-green-400 font-bold"></span></p>
+                                <p class="text-gray-400 text-sm">Documento guardado para: <span id="m-quita-seleccionada-doc" class="text-green-400 font-bold"></span></p>
                                 <a id="link-descarga-doc" href="#" target="_blank" class="inline-flex items-center gap-2 mt-2 px-3 py-1.5 bg-blue-900/50 text-blue-400 hover:text-white hover:bg-blue-600 rounded transition-colors text-sm border border-blue-800">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                                     Descargar Documento Subido
@@ -307,7 +351,7 @@
                             <label for="comentarios" class="block text-gray-400 font-bold mb-2">
                                 Comentarios de la gestión <span class="text-red-500">*</span>
                             </label>
-                            <textarea id="comentarios" name="comentarios" rows="3" required placeholder="Describe aquí los detalles generales de la llamada..." 
+                            <textarea id="comentarios" name="comentarios" rows="3" required placeholder="Describe aquí los detalles generales de la llamada o de la nueva asignación..." 
                                 class="w-full bg-gray-800 border border-gray-600 text-white text-sm rounded focus:ring-blue-500 focus:border-blue-500 block p-2.5 resize-none"></textarea>
                         </div>
 
@@ -316,7 +360,6 @@
                                 Guardar Gestión
                             </button>
                         </div>
-                        
                     </div>
                 </form>
             </div>
@@ -391,6 +434,13 @@ document.addEventListener('DOMContentLoaded', function() {
     const btnCerrarGestion = document.getElementById('btn-cerrar-modal');
     const btnCerrarHistorial = document.getElementById('btn-cerrar-historial');
     
+    // Elementos de edición de datos
+    const formActualizarDatos = document.getElementById('form-actualizar-datos');
+    const btnEditarDatos = document.getElementById('btn-editar-datos');
+    const btnCancelarEdicion = document.getElementById('btn-cancelar-edicion');
+    const vistaLecturaDatos = document.getElementById('vista-lectura-datos');
+    const vistaEdicionDatos = document.getElementById('vista-edicion-datos');
+
     const formEstatus = document.getElementById('form-actualizar-estatus');
     const selectEstatus = document.getElementById('select-estatus');
     const btnSubmit = document.getElementById('btn-submit-gestion');
@@ -422,7 +472,26 @@ document.addEventListener('DOMContentLoaded', function() {
     window.isEnRutaPendiente = false;
     window.currentDeudorHasDoc = false;
 
-    // ----- LÓGICA MODAL GESTIÓN -----
+    // --- LÓGICA DE EDICIÓN DE CLIENTE ---
+    btnEditarDatos.addEventListener('click', function() {
+        vistaLecturaDatos.classList.add('hidden');
+        vistaEdicionDatos.classList.remove('hidden');
+        this.classList.add('hidden'); 
+    });
+
+    btnCancelarEdicion.addEventListener('click', function() {
+        vistaEdicionDatos.classList.add('hidden');
+        vistaLecturaDatos.classList.remove('hidden');
+        btnEditarDatos.classList.remove('hidden'); 
+        
+        document.getElementById('edit-telefono').value = document.getElementById('m-telefono').textContent;
+        document.getElementById('edit-correo').value = document.getElementById('m-correo').textContent;
+        document.getElementById('edit-calle').value = document.getElementById('m-calle').textContent;
+        document.getElementById('edit-colonia').value = document.getElementById('m-colonia').textContent;
+        document.getElementById('edit-cp').value = document.getElementById('m-cp').textContent;
+    });
+
+    // ----- LÓGICA MODAL GESTIÓN ESTATUS -----
     selectEstatus.addEventListener('change', function() {
         let selectedText = this.options[this.selectedIndex]?.text;
         
@@ -510,13 +579,29 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     function abrirModalGestion(data, forzarEstatus = null) {
+        vistaEdicionDatos.classList.add('hidden');
+        vistaLecturaDatos.classList.remove('hidden');
+        btnEditarDatos.classList.remove('hidden');
+
+        // Asignar ruta al nuevo formulario de actualizar datos
+        formActualizarDatos.action = `/abogado/deudores/actualizar-datos/${data.ID_Cuenta}`;
+
         document.getElementById('m-nombre').textContent = data.nombre_completo || 'N/A';
         document.getElementById('m-rfc-curp').textContent = (data.RFC_CURP || '') + ' / ' + (data.CURP || 'N/A');
-        document.getElementById('m-telefono').textContent = data.Telefono_Principal || 'N/A';
-        document.getElementById('m-correo').textContent = data.Correo || 'N/A';
-        document.getElementById('m-calle').textContent = data.Calle_Numero || 'N/A';
-        document.getElementById('m-colonia').textContent = data.Colonia || 'N/A';
-        document.getElementById('m-cp').textContent = data.CP || 'N/A';
+        document.getElementById('m-telefono').textContent = data.Telefono_Principal || '';
+        document.getElementById('m-correo').textContent = data.Correo || '';
+        document.getElementById('m-calle').textContent = data.Calle_Numero || '';
+        document.getElementById('m-colonia').textContent = data.Colonia || '';
+        document.getElementById('m-cp').textContent = data.CP || '';
+        
+        document.getElementById('edit-nombre').value = data.nombre_completo || '';
+        document.getElementById('edit-rfc').value = (data.RFC_CURP || '') + ' / ' + (data.CURP || '');
+        document.getElementById('edit-telefono').value = data.Telefono_Principal || '';
+        document.getElementById('edit-correo').value = data.Correo || '';
+        document.getElementById('edit-calle').value = data.Calle_Numero || '';
+        document.getElementById('edit-colonia').value = data.Colonia || '';
+        document.getElementById('edit-cp').value = data.CP || '';
+
         document.getElementById('m-banco').textContent = data.banco || 'N/A';
         document.getElementById('m-dias').textContent = data.Dias_Mora || '0';
         document.getElementById('m-tarjeta').textContent = data.Numero_Tarjeta || 'N/A';
@@ -566,6 +651,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (window.currentDeudorIsReadOnly) {
             selectEstatus.setAttribute('disabled', 'true');
             selectEstatus.removeAttribute('required');
+            btnEditarDatos.classList.add('hidden'); 
             
             let optStatus = Array.from(selectEstatus.options).find(opt => opt.text === data.estado);
             if (optStatus) selectEstatus.value = optStatus.value;
@@ -587,9 +673,9 @@ document.addEventListener('DOMContentLoaded', function() {
                     inputDocumento.parentElement.classList.add('hidden');
                     divDocLectura.classList.remove('hidden');
                     
-                    document.getElementById('m-quita-seleccionada').parentElement.classList.remove('hidden');
+                    document.getElementById('m-quita-seleccionada-doc').parentElement.classList.remove('hidden');
                     document.getElementById('link-descarga-doc').classList.remove('hidden');
-                    document.getElementById('m-quita-seleccionada').textContent = (data.quita_seleccionada > 0) ? '$' + formatterVisual.format(data.quita_seleccionada) : 'Plan Manual / Promesa';
+                    document.getElementById('m-quita-seleccionada-doc').textContent = (data.quita_seleccionada > 0) ? '$' + formatterVisual.format(data.quita_seleccionada) : 'Plan Manual / Promesa';
                     document.getElementById('link-descarga-doc').href = '/storage/' + data.Archivo_Carta_Convenio; 
                 }
 
@@ -614,9 +700,9 @@ document.addEventListener('DOMContentLoaded', function() {
                     inputDocumento.parentElement.classList.add('hidden');
                     divDocLectura.classList.remove('hidden');
                     
-                    document.getElementById('m-quita-seleccionada').parentElement.classList.remove('hidden');
+                    document.getElementById('m-quita-seleccionada-doc').parentElement.classList.remove('hidden');
                     document.getElementById('link-descarga-doc').classList.remove('hidden');
-                    document.getElementById('m-quita-seleccionada').textContent = (data.quita_seleccionada > 0) ? '$' + formatterVisual.format(data.quita_seleccionada) : 'Plan Especial';
+                    document.getElementById('m-quita-seleccionada-doc').textContent = (data.quita_seleccionada > 0) ? '$' + formatterVisual.format(data.quita_seleccionada) : 'Plan Especial';
                     document.getElementById('link-descarga-doc').href = '/storage/' + data.Archivo_Carta_Convenio; 
                 }
 
@@ -680,7 +766,6 @@ document.addEventListener('DOMContentLoaded', function() {
         modalGestion.classList.remove('hidden');
     }
 
-    // AÑADIDO: e.stopPropagation() para que el botón de Gestionar no active el Historial
     document.querySelectorAll('.btn-gestionar').forEach(button => {
         button.addEventListener('click', function(e) {
             e.stopPropagation(); 
@@ -689,12 +774,11 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // ----- LÓGICA NUEVO MODAL HISTORIAL (AHORA EN TODA LA FILA) -----
+    // ----- LÓGICA NUEVO MODAL HISTORIAL -----
     document.querySelectorAll('.btn-ver-historial').forEach(row => {
         row.addEventListener('click', function() {
             const data = JSON.parse(this.getAttribute('data-deudor'));
             
-            // Llenar datos básicos
             document.getElementById('h-nombre').textContent = data.nombre_completo || 'N/A';
             document.getElementById('h-rfc-curp').textContent = (data.RFC_CURP || '') + ' / ' + (data.CURP || 'N/A');
             document.getElementById('h-telefono').textContent = data.Telefono_Principal || 'N/A';
@@ -703,7 +787,6 @@ document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('h-tarjeta').textContent = data.Numero_Tarjeta || 'N/A';
             document.getElementById('h-deuda-total').textContent = formatterVisual.format(data.deuda_total || 0);
 
-            // Poblar línea de tiempo (Timeline)
             const contenedorHistorial = document.getElementById('contenedor-historial');
             contenedorHistorial.innerHTML = '';
 
@@ -756,7 +839,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // Trigger de derivación
     @if(session('trigger_en_ruta'))
         let idCuentaTriggerRuta = {{ session('trigger_en_ruta') }};
         let btnTriggerRuta = document.querySelector(`button[data-id="${idCuentaTriggerRuta}"]`);
