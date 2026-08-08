@@ -16,6 +16,7 @@ return new class extends Migration
             $table->increments('ID_Detalle');
             $table->unsignedInteger('ID_Ruta');
             $table->unsignedInteger('ID_Cuenta');
+            $table->unsignedInteger('ID_Usuario_Asigno')->nullable();
             $table->integer('Orden_Visita')->nullable();
             $table->unsignedInteger('ID_Quita')->nullable();
             $table->text('Comentarios')->nullable();
@@ -25,6 +26,7 @@ return new class extends Migration
             // Relaciones
             $table->foreign('ID_Ruta')->references('ID_Ruta')->on('rutas_diarias')->cascadeOnDelete();
             $table->foreign('ID_Cuenta')->references('ID_Cuenta')->on('cuentas_deuda');
+            $table->foreign('ID_Usuario_Asigno')->references('ID_Usuario')->on('usuarios')->nullOnDelete();
             $table->foreign('ID_Quita')->references('ID_Quita')->on('acuerdos_quita')->nullOnDelete();
         });
     }

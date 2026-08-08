@@ -9,15 +9,10 @@ class VisitaCampo extends Model
     protected $table = 'visitas_campo';
     protected $primaryKey = 'ID_Visita';
 
-    // Desactivar timestamps automáticos si tu tabla no tiene created_at y updated_at
-    public $timestamps = false;
-
-    // Columnas que coinciden exactamente con la tabla de la BD
     protected $fillable = [
-        'ID_Ruta',
-        'ID_Cuenta',
+        'ID_Detalle',
         'ID_Direccion',
-        'Resultado',
+        'ID_Resultado',
         'URL_Firma_Digital',
         'Observaciones',
         'Latitud_Captura',
@@ -33,18 +28,26 @@ class VisitaCampo extends Model
     }
 
     /**
-     * Relación pertenencia a Ruta
+     * Relación pertenencia a DetalleRuta (Intermediario hacia la Ruta y la Cuenta)
      */
-    public function ruta()
+    public function detalleRuta()
     {
-        return $this->belongsTo(RutaDiaria::class, 'ID_Ruta', 'ID_Ruta');
+        return $this->belongsTo(DetalleRuta::class, 'ID_Detalle', 'ID_Detalle');
     }
 
     /**
-     * Relación pertenencia a Cuenta de Deuda
+     * Relación hacia Dirección visitada
      */
-    public function cuenta()
+    public function direccion()
     {
-        return $this->belongsTo(CuentaDeuda::class, 'ID_Cuenta', 'ID_Cuenta');
+        return $this->belongsTo(Direccion::class, 'ID_Direccion', 'ID_Direccion');
+    }
+
+    /**
+     * Relación hacia Catálogo de Estatus (Resultado de la visita)
+     */
+    public function resultado()
+    {
+        return $this->belongsTo(CatalogoEstatus::class, 'ID_Resultado', 'ID_Estatus');
     }
 }

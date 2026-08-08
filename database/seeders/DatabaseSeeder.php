@@ -17,15 +17,13 @@ class DatabaseSeeder extends Seeder
         // Mandamos llamar únicamente a tu RolSeeder
         $this->call([
             RolSeeder::class,
+            CatalogoBucketsSeeder::class,
+            CatalogoEtapasSeeder::class,
+            CatalogoEstatusSeeder::class,
+            
         ]);
-          $this->call([
-            CatalagoBucketsSeeders::class,
-        ]);
-          $this->call([
-            CatalagoEstatusSeeders::class,
-        ]);
-          $this->call([
-            CatalagoEtapasSeeders::class,
-        ]);
+          
+         
+          
     }
 }

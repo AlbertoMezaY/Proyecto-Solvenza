@@ -15,6 +15,15 @@ class AuthController extends Controller
      */
     public function login(Request $request)
     {
+        // Normalizar correo para evitar fallos por autocorrección de Android
+        $correoInput = trim(strtolower($request->input('correo', '')));
+        $passwordInput = $request->input('password', '');
+
+        // Sobrescribir en la request para la validación
+        $request->merge([
+            'correo' => $correoInput,
+        ]);
+
         // 1. Validar los datos de entrada
         $validator = Validator::make($request->all(), [
             'correo'   => 'required|email',
@@ -29,11 +38,11 @@ class AuthController extends Controller
             ], 422);
         }
 
-        // 2. Buscar al usuario en la base de datos
-        $usuario = Usuario::where('Correo', $request->correo)->first();
+        // 2. Buscar al usuario en la base de datos (insensible a mayúsculas/minúsculas)
+        $usuario = Usuario::whereRaw('LOWER(Correo) = ?', [$correoInput])->first();
 
         // 3. Validar credenciales y estatus activo
-        if (!$usuario || !Hash::check($request->password, $usuario->Password)) {
+        if (!$usuario || !Hash::check($passwordInput, $usuario->Password)) {
             return response()->json([
                 'status'  => 'error',
                 'message' => 'Credenciales incorrectas'

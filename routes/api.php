@@ -34,8 +34,16 @@ Route::middleware('auth:sanctum')->group(function () {
     // RF-15: Ver detalle completo, saldo y direcciones de un deudor específico
     Route::get('/deudores/{id}', [DeudorController::class, 'obtenerDetalle']);
 
-    // RF-02, RF-03, RF-09: Registrar una sola visita (GPS, Foto, Promesa, etc.)
-    Route::post('/visitas', [VisitaCampoController::class, 'registrarVisita']);
+    // --------------------------------------------------------------------
+    // ✅ CORREGIDO: Se añade '/registrar' para coincidir con Retrofit en Android
+    // --------------------------------------------------------------------
+    Route::post('/visitas/registrar', [VisitaCampoController::class, 'registrarVisita']);
+
+    // Consultar historial general de visitas registradas
+    Route::get('/visitas', [VisitaCampoController::class, 'obtenerVisitas']);
+
+    // Editar/Actualizar una visita existente por ID
+    Route::put('/visitas/{id}', [VisitaCampoController::class, 'actualizarVisita']);
 
     // RF-04: Sincronización masiva desde la app móvil (modo offline)
     Route::post('/visitas/sincronizar-masivo', [VisitaCampoController::class, 'sincronizarMasivo']);

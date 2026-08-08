@@ -20,7 +20,7 @@ return new class extends Migration
             $table->timestamps();
 
             // Relación
-            $table->foreign('ID_Visita')->references('ID_Detalle')->on('detalle_rutas')->cascadeOnDelete();
+            $table->foreign('ID_Visita')->references('ID_Visita')->on('visitas_campo')->cascadeOnDelete();
         });
     }
 

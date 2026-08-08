@@ -6,25 +6,27 @@ use App\Http\Controllers\Controller;
 use App\Models\VisitaCampo;
 use App\Models\EvidenciaVisita;
 use App\Models\HistorialGestion;
+use App\Models\CuentaDeuda;
 use App\Models\DetalleRuta;
+use App\Models\CatalogoEstatus;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class VisitaCampoController extends Controller
 {
     /**
-     * RF-02, RF-03: Registrar una sola visita desde la App Móvil.
+     * RF-02, RF-03: Registrar una visita en campo, actualizar estatus de la cuenta y generar Acuse PDF.
      */
     public function registrarVisita(Request $request)
     {
-        // 1. Validar datos de entrada (Sin monto_acordado ni fecha_limite)
+        // 1. Validar datos de entrada
         $validator = Validator::make($request->all(), [
-            'id_ruta'          => 'required|exists:rutas_diarias,ID_Ruta',
-            'id_cuenta'        => 'required|exists:cuentas_deuda,ID_Cuenta',
+            'id_detalle'       => 'required|exists:detalle_rutas,ID_Detalle',
             'id_direccion'     => 'required|exists:direcciones,ID_Direccion',
-            'resultado'        => 'required|string',
+            'id_resultado'     => 'required|exists:catalogo_estatus,ID_Estatus', // 11=Carta Entregada, 12=No Localizado, etc.
             'latitud_captura'  => 'required|numeric',
             'longitud_captura' => 'required|numeric',
             'observaciones'    => 'nullable|string',
@@ -46,59 +48,100 @@ class VisitaCampoController extends Controller
         DB::beginTransaction();
 
         try {
-            // 2. Guardar archivo de Firma Digital si fue enviada
-            $urlFirma = null;
-            if ($request->hasFile('firma_digital')) {
-                $pathFirma = $request->file('firma_digital')->store('evidencias/firmas', 'public');
-                $urlFirma = Storage::url($pathFirma);
-            }
+            // Cargar el detalle de la ruta y la cuenta asociada
+            $detalle = DetalleRuta::with('cuenta')->findOrFail($request->id_detalle);
+            $cuenta = $detalle->cuenta;
 
-            // 3. Crear el registro en VISITAS_CAMPO
+            $estatusInicial = $cuenta->ID_Estatus;
+            $estatusFinal = $request->id_resultado;
+
+            // Consultar el nombre del nuevo estatus para guardar en Estatus_Descripcion
+            $nuevoEstatus = CatalogoEstatus::find($estatusFinal);
+            $nombreEstatus = $nuevoEstatus ? $nuevoEstatus->Nombre_Estatus : 'Actualizado';
+
+            // 2. Crear el registro en VISITAS_CAMPO (Estructura real de la migración)
             $visita = VisitaCampo::create([
-                'ID_Ruta'           => $request->id_ruta,
-                'ID_Cuenta'         => $request->id_cuenta,
+                'ID_Detalle'        => $detalle->ID_Detalle,
                 'ID_Direccion'      => $request->id_direccion,
-                'Resultado'         => $request->resultado,
-                'URL_Firma_Digital' => $urlFirma,
+                'ID_Resultado'      => $estatusFinal,
+                'URL_Firma_Digital' => null,
                 'Observaciones'     => $request->observaciones,
                 'Latitud_Captura'   => $request->latitud_captura,
                 'Longitud_Captura'  => $request->longitud_captura,
             ]);
 
-            // 4. Guardar Fotos de Evidencia usando la columna real 'URL_Foto'
+            // 3. Guardar Fotos de Evidencia
             if ($request->hasFile('fotos_evidencia')) {
                 foreach ($request->file('fotos_evidencia') as $foto) {
                     $pathFoto = $foto->store('evidencias/fotos', 'public');
-                    $urlFoto = Storage::url($pathFoto);
 
                     EvidenciaVisita::create([
                         'ID_Visita'      => $visita->ID_Visita,
                         'Tipo_Evidencia' => 'FOTO',
-                        'URL_Foto'       => $urlFoto, // <-- Corregido a URL_Foto
+                        'URL_Foto'       => Storage::url($pathFoto),
                     ]);
                 }
             }
 
-            // 5. Registrar en HISTORIAL_GESTIONES
-            HistorialGestion::create([
-                'ID_Cuenta'     => $request->id_cuenta,
-                'ID_Usuario'    => $request->user()->ID_Usuario,
-                'Fecha_Hora'    => now(),
-                'Tipo_Contacto' => 'Visita Domiciliaria',
-                'Notas'         => $request->observaciones ?? "Visita registrada con resultado: {$request->resultado}",
+            // 4. Generar PDF de Acuse de Visita con Firma (si aplica)
+            if ($request->hasFile('firma_digital')) {
+                $fileFirma = $request->file('firma_digital');
+                $mimeType = $fileFirma->getClientOriginalExtension();
+                $firmaContent = file_get_contents($fileFirma->getRealPath());
+                $firmaBase64 = 'data:image/' . $mimeType . ';base64,' . base64_encode($firmaContent);
+
+                // Obtener Monto_Descuento desde la tabla acuerdos_quita
+                $montoDescuento = 0.00;
+                if ($detalle->ID_Quita) {
+                    $montoDescuento = DB::table('acuerdos_quita')
+                        ->where('ID_Quita', $detalle->ID_Quita)
+                        ->value('Monto_Descuento') ?? 0.00;
+                }
+
+                $pdf = Pdf::loadView('pdf.acuse_visita', [
+                    'visita'         => $visita,
+                    'cuenta'         => $cuenta,
+                    'firmaBase64'    => $firmaBase64,
+                    'montoDescuento' => $montoDescuento
+                ]);
+
+                $pdfFileName = 'evidencias/acuses/acuse_visita_' . $visita->ID_Visita . '.pdf';
+                Storage::disk('public')->put($pdfFileName, $pdf->output());
+
+                $visita->update([
+                    'URL_Firma_Digital' => Storage::url($pdfFileName)
+                ]);
+            }
+
+            // 5. Actualizar la cuenta del deudor al nuevo estatus
+            $cuenta->update([
+                'ID_Estatus'          => $estatusFinal,
+                'Estatus_Descripcion' => $nombreEstatus
             ]);
 
-            // 6. Actualizar el estado en la tabla pivote DETALLE_RUTAS
-            DetalleRuta::where('ID_Ruta', $request->id_ruta)
-                ->where('ID_Cuenta', $request->id_cuenta)
-                ->update(['Estado_Visita' => 'Visitado']);
+            // 6. Registrar en HISTORIAL_GESTIONES
+            HistorialGestion::create([
+                'ID_Cuenta'          => $cuenta->ID_Cuenta,
+                'ID_Usuario'         => $request->user()->ID_Usuario,
+                'Fecha_Hora'         => now(),
+                'Tipo_Contacto'      => 'Domiciliaria',
+                'comentarios'        => $request->observaciones ?? "Visita en campo realizada [Capturado desde App Móvil]",
+                'id_estatus_inicial' => $estatusInicial,
+                'id_estatus_final'   => $estatusFinal,
+            ]);
+
+            // 7. Marcar el detalle de la ruta como visitado
+            $detalle->update([
+                'Estado_Visita' => 'Visitado'
+            ]);
 
             DB::commit();
 
             return response()->json([
                 'status'    => 'success',
-                'message'   => 'Visita de campo registrada exitosamente.',
-                'id_visita' => $visita->ID_Visita
+                'message'   => 'Visita de campo, evidencias y gestión registradas exitosamente.',
+                'id_visita' => $visita->ID_Visita,
+                'url_pdf'   => $visita->URL_Firma_Digital
             ], 201);
 
         } catch (\Exception $e) {
@@ -113,16 +156,15 @@ class VisitaCampoController extends Controller
     }
 
     /**
-     * RF-04: Sincronización masiva desde la app móvil (Modo Offline).
+     * RF-04: Sincronización masiva desde la app móvil (Modo Offline)
      */
     public function sincronizarMasivo(Request $request)
     {
         $validator = Validator::make($request->all(), [
             'visitas'                     => 'required|array|min:1',
-            'visitas.*.id_ruta'           => 'required|integer',
-            'visitas.*.id_cuenta'         => 'required|integer',
+            'visitas.*.id_detalle'        => 'required|integer|exists:detalle_rutas,ID_Detalle',
             'visitas.*.id_direccion'      => 'required|integer',
-            'visitas.*.resultado'         => 'required|string',
+            'visitas.*.id_resultado'      => 'required|integer',
             'visitas.*.latitud_captura'   => 'required|numeric',
             'visitas.*.longitud_captura'  => 'required|numeric',
             'visitas.*.fecha_hora_local'  => 'required|date',
@@ -144,55 +186,93 @@ class VisitaCampoController extends Controller
         foreach ($request->visitas as $item) {
             DB::beginTransaction();
             try {
-                // 1. Procesar Firma Base64 (Offline)
-                $urlFirma = null;
-                if (!empty($item['firma_base64'])) {
-                    $imageData = base64_decode($item['firma_base64']);
-                    $fileName = 'evidencias/firmas/offline_firma_' . uniqid() . '.png';
-                    Storage::disk('public')->put($fileName, $imageData);
-                    $urlFirma = Storage::url($fileName);
-                }
+                $detalle = DetalleRuta::with('cuenta')->find($item['id_detalle']);
+                if (!$detalle) continue;
 
-                // 2. Crear Visita
+                $cuenta = $detalle->cuenta;
+                $estatusInicial = $cuenta?->ID_Estatus;
+                $estatusFinal = $item['id_resultado'];
+
+                $nuevoEstatus = CatalogoEstatus::find($estatusFinal);
+                $nombreEstatus = $nuevoEstatus ? $nuevoEstatus->Nombre_Estatus : 'Actualizado';
+
+                // 1. Crear registro base de la visita
                 $visita = VisitaCampo::create([
-                    'ID_Ruta'           => $item['id_ruta'],
-                    'ID_Cuenta'         => $item['id_cuenta'],
+                    'ID_Detalle'        => $detalle->ID_Detalle,
                     'ID_Direccion'      => $item['id_direccion'],
-                    'Resultado'         => $item['resultado'],
-                    'URL_Firma_Digital' => $urlFirma,
+                    'ID_Resultado'      => $estatusFinal,
+                    'URL_Firma_Digital' => null,
                     'Observaciones'     => $item['observaciones'] ?? null,
                     'Latitud_Captura'   => $item['latitud_captura'],
                     'Longitud_Captura'  => $item['longitud_captura'],
                 ]);
 
-                // 3. Procesar Fotos Base64 (Offline)
+                // 2. Procesar Fotos Base64
                 if (!empty($item['fotos_base64']) && is_array($item['fotos_base64'])) {
                     foreach ($item['fotos_base64'] as $base64Foto) {
-                        $imageData = base64_decode($base64Foto);
+                        $imageData = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $base64Foto));
                         $fileName = 'evidencias/fotos/offline_foto_' . uniqid() . '.jpg';
                         Storage::disk('public')->put($fileName, $imageData);
 
                         EvidenciaVisita::create([
                             'ID_Visita'      => $visita->ID_Visita,
                             'Tipo_Evidencia' => 'FOTO',
-                            'URL_Foto'       => Storage::url($fileName), // <-- Corregido
+                            'URL_Foto'       => Storage::url($fileName),
                         ]);
                     }
                 }
 
-                // 4. Historial
+                // 3. Si hay Firma Base64, generar PDF
+                if (!empty($item['firma_base64'])) {
+                    $firmaSrc = $item['firma_base64'];
+                    if (!str_contains($firmaSrc, 'data:image')) {
+                        $firmaSrc = 'data:image/png;base64,' . $firmaSrc;
+                    }
+
+                    // Obtener Monto_Descuento desde la tabla acuerdos_quita
+                    $montoDescuento = 0.00;
+                    if ($detalle->ID_Quita) {
+                        $montoDescuento = DB::table('acuerdos_quita')
+                            ->where('ID_Quita', $detalle->ID_Quita)
+                            ->value('Monto_Descuento') ?? 0.00;
+                    }
+
+                    $pdf = Pdf::loadView('pdf.acuse_visita', [
+                        'visita'         => $visita,
+                        'cuenta'         => $cuenta,
+                        'firmaBase64'    => $firmaSrc,
+                        'montoDescuento' => $montoDescuento
+                    ]);
+
+                    $pdfFileName = 'evidencias/acuses/offline_acuse_' . $visita->ID_Visita . '_' . uniqid() . '.pdf';
+                    Storage::disk('public')->put($pdfFileName, $pdf->output());
+
+                    $visita->update([
+                        'URL_Firma_Digital' => Storage::url($pdfFileName)
+                    ]);
+                }
+
+                // 4. Actualizar estatus en la cuenta
+                if ($cuenta) {
+                    $cuenta->update([
+                        'ID_Estatus'          => $estatusFinal,
+                        'Estatus_Descripcion' => $nombreEstatus
+                    ]);
+                }
+
+                // 5. Historial de Gestión
                 HistorialGestion::create([
-                    'ID_Cuenta'     => $item['id_cuenta'],
-                    'ID_Usuario'    => $request->user()->ID_Usuario,
-                    'Fecha_Hora'    => $item['fecha_hora_local'],
-                    'Tipo_Contacto' => 'Visita Domiciliaria (Offline)',
-                    'Notas'         => $item['observaciones'] ?? "Visita sincronizada en diferido.",
+                    'ID_Cuenta'          => $cuenta->ID_Cuenta,
+                    'ID_Usuario'         => $request->user()->ID_Usuario,
+                    'Fecha_Hora'         => $item['fecha_hora_local'],
+                    'Tipo_Contacto'      => 'Domiciliaria',
+                    'comentarios'        => $item['observaciones'] ?? "Visita sincronizada en diferido desde App Móvil.",
+                    'id_estatus_inicial' => $estatusInicial,
+                    'id_estatus_final'   => $estatusFinal,
                 ]);
 
-                // 5. Actualizar Pivote
-                DetalleRuta::where('ID_Ruta', $item['id_ruta'])
-                    ->where('ID_Cuenta', $item['id_cuenta'])
-                    ->update(['Estado_Visita' => 'Visitado']);
+                // 6. Actualizar Detalle Ruta
+                $detalle->update(['Estado_Visita' => 'Visitado']);
 
                 DB::commit();
                 $procesados++;
@@ -207,4 +287,29 @@ class VisitaCampoController extends Controller
             'procesados' => $procesados
         ], 200);
     }
+
+    /**
+     * Consultar historial de visitas
+     */
+    public function obtenerVisitas()
+    {
+        try {
+            $visitas = VisitaCampo::with(['detalleRuta.cuenta.deudor', 'resultado', 'evidencias'])
+                ->orderBy('created_at', 'desc')
+                ->get();
+
+            return response()->json([
+                'status' => 'success',
+                'data'   => $visitas
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Error al obtener el historial de visitas.',
+                'error'   => $e->getMessage()
+            ], 500);
+        }
+    }
 }
+
+   

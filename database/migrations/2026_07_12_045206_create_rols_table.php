@@ -9,11 +9,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('roles', function (Blueprint $table) {
-            $table->integer('ID_Rol')->autoIncrement(); // PK personalizada
-            $table->string('Nombre_Rol');
-            $table->text('Permisos')->nullable(); 
-            $table->timestamps();
-        });
+        // Se cambia a increments() para que sea UNSIGNED INT
+        $table->increments('ID_Rol'); 
+        $table->string('Nombre_Rol');
+        $table->text('Permisos')->nullable(); 
+        $table->timestamps();
+    });
     }
 
     public function down(): void

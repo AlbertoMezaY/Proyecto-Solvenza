@@ -12,24 +12,44 @@ class RutaDiaria extends Model
     protected $fillable = [
         'ID_Usuario_Campo', 
         'Fecha_Asignacion', 
+        'ID_Estatus',
         'Estado_Ruta'
     ];
 
-    // Relación con visitas registradas
-    public function visitas() 
-    { 
-        return $this->hasMany(VisitaCampo::class, 'ID_Ruta', 'ID_Ruta'); 
+    /**
+     * Relación 1 a N: Una ruta tiene múltiples items asignados (detalles)
+     */
+    public function detalles()
+    {
+        return $this->hasMany(DetalleRuta::class, 'ID_Ruta', 'ID_Ruta');
     }
 
-    // NUEVA: Relación N a N con Cuentas a través de la pivote
+    /**
+     * Relación Muchos a Muchos con Cuentas a través del pivote detalle_rutas
+     */
     public function cuentas()
     {
         return $this->belongsToMany(
             CuentaDeuda::class,
-            'detalle_rutas',  // Nombre de la tabla pivote
-            'ID_Ruta',        // FK de este modelo en la pivote
-            'ID_Cuenta'       // FK del modelo destino en la pivote
-        )->withPivot('Orden_Visita', 'Estado_Visita')
+            'detalle_rutas',
+            'ID_Ruta',
+            'ID_Cuenta'
+        )->withPivot('ID_Detalle', 'ID_Usuario_Asigno', 'Orden_Visita', 'Estado_Visita', 'ID_Quita', 'Comentarios')
          ->withTimestamps();
+    }
+
+    /**
+     * Relación 1 a N Distribuida: Obtener todas las visitas en campo realizadas en esta ruta
+     */
+    public function visitas()
+    {
+        return $this->hasManyThrough(
+            VisitaCampo::class,
+            DetalleRuta::class,
+            'ID_Ruta',    // Foreign key en tabla detalle_rutas
+            'ID_Detalle', // Foreign key en tabla visitas_campo
+            'ID_Ruta',    // Local key en tabla rutas_diarias
+            'ID_Detalle'  // Local key en tabla detalle_rutas
+        );
     }
 }

@@ -11,123 +11,134 @@ use App\Models\Deudor;
 class RutaController extends Controller
 {
     public function index(Request $request)
-    {
-        $abogadoId = Auth::id(); 
+{
+    $abogadoId = Auth::id(); 
 
-        $gestores = DB::table('usuarios')->where('ID_Rol', 3)->get();
-        $catalogoEstatusRutas = DB::table('catalogo_estatus')->whereIn('ID_Etapa', [2, 3])->get();
+    $gestores = DB::table('usuarios')->where('ID_Rol', 3)->get();
+    $catalogoEstatusRutas = DB::table('catalogo_estatus')->whereIn('ID_Etapa', [2, 3])->get();
 
-        $subqueryEvidencias = DB::table('evidencias_visita')
-            ->select('ID_Visita', DB::raw('GROUP_CONCAT(CONCAT(Tipo_Evidencia, "|||", URL_Foto) SEPARATOR "@@@") as fotos'))
-            ->groupBy('ID_Visita');
+    // 1. Subconsulta de evidencias limpiando y concatenando las rutas
+    // Reemplaza esta subconsulta en RutaController.php
+    $subqueryEvidencias = DB::table('evidencias_visita')
+    ->select(
+        'ID_Visita', 
+        DB::raw('GROUP_CONCAT(
+            CONCAT(
+                IFNULL(Tipo_Evidencia, "Evidencia"), 
+                "|||", 
+                TRIM(BOTH "/" FROM REPLACE(URL_Foto, "/storage/", ""))
+            ) SEPARATOR "@@@"
+        ) as fotos')
+    )
+    ->groupBy('ID_Visita');
 
-        $subqueryUltimaVisita = DB::table('visitas_campo')
-            ->join('detalle_rutas', 'visitas_campo.ID_Detalle', '=', 'detalle_rutas.ID_Detalle')
-            ->leftJoinSub($subqueryEvidencias, 'evidencias', function($join) {
-                $join->on('visitas_campo.ID_Visita', '=', 'evidencias.ID_Visita');
-            })
-            ->select(
-                'detalle_rutas.ID_Cuenta',
-                'visitas_campo.Observaciones as visita_observaciones',
-                'visitas_campo.URL_Firma_Digital as visita_firma',
-                'visitas_campo.created_at as visita_fecha',
-                'evidencias.fotos as visita_fotos'
-            )
-            ->whereIn('visitas_campo.ID_Visita', function($query) {
-                $query->select(DB::raw('MAX(vc.ID_Visita)'))
-                      ->from('visitas_campo as vc')
-                      ->join('detalle_rutas as dr', 'vc.ID_Detalle', '=', 'dr.ID_Detalle')
-                      ->groupBy('dr.ID_Cuenta');
-            });
+    $subqueryUltimaVisita = DB::table('visitas_campo')
+        ->join('detalle_rutas', 'visitas_campo.ID_Detalle', '=', 'detalle_rutas.ID_Detalle')
+        ->leftJoinSub($subqueryEvidencias, 'evidencias', function($join) {
+            $join->on('visitas_campo.ID_Visita', '=', 'evidencias.ID_Visita');
+        })
+        ->select(
+            'detalle_rutas.ID_Cuenta',
+            'visitas_campo.Observaciones as visita_observaciones',
+            'visitas_campo.URL_Firma_Digital as visita_firma',
+            'visitas_campo.created_at as visita_fecha',
+            'evidencias.fotos as visita_fotos'
+        )
+        ->whereIn('visitas_campo.ID_Visita', function($query) {
+            $query->select(DB::raw('MAX(vc.ID_Visita)'))
+                  ->from('visitas_campo as vc')
+                  ->join('detalle_rutas as dr', 'vc.ID_Detalle', '=', 'dr.ID_Detalle')
+                  ->groupBy('dr.ID_Cuenta');
+        });
 
-        $subqueryVisitas = DB::table('detalle_rutas')
-            ->select('ID_Cuenta', DB::raw('COUNT(*) as total_visitas'))
-            ->groupBy('ID_Cuenta');
+    $subqueryVisitas = DB::table('detalle_rutas')
+        ->select('ID_Cuenta', DB::raw('COUNT(*) as total_visitas'))
+        ->groupBy('ID_Cuenta');
 
-        $subqueryDetalle = DB::table('detalle_rutas')
-            ->join('rutas_diarias', 'detalle_rutas.ID_Ruta', '=', 'rutas_diarias.ID_Ruta')
-            ->leftJoin('acuerdos_quita', 'detalle_rutas.ID_Quita', '=', 'acuerdos_quita.ID_Quita')
-            ->leftJoin('usuarios', 'rutas_diarias.ID_Usuario_Campo', '=', 'usuarios.ID_Usuario')
-            ->select(
-                'detalle_rutas.ID_Cuenta',
-                'detalle_rutas.ID_Usuario_Asigno',
-                'detalle_rutas.Comentarios as ruta_comentarios',
-                'rutas_diarias.ID_Usuario_Campo',
-                'usuarios.Nombre as gestor_campo',
-                'acuerdos_quita.Monto_Descuento as quita_monto',
-                'acuerdos_quita.Archivo_Carta_Convenio as ruta_documento'
-            )
-            ->whereIn('detalle_rutas.ID_Detalle', function($query) {
-                $query->select(DB::raw('MAX(ID_Detalle)'))
-                      ->from('detalle_rutas')
-                      ->groupBy('ID_Cuenta');
-            });
+    $subqueryDetalle = DB::table('detalle_rutas')
+        ->join('rutas_diarias', 'detalle_rutas.ID_Ruta', '=', 'rutas_diarias.ID_Ruta')
+        ->leftJoin('acuerdos_quita', 'detalle_rutas.ID_Quita', '=', 'acuerdos_quita.ID_Quita')
+        ->leftJoin('usuarios', 'rutas_diarias.ID_Usuario_Campo', '=', 'usuarios.ID_Usuario')
+        ->select(
+            'detalle_rutas.ID_Cuenta',
+            'detalle_rutas.ID_Usuario_Asigno',
+            'detalle_rutas.Comentarios as ruta_comentarios',
+            'rutas_diarias.ID_Usuario_Campo',
+            'usuarios.Nombre as gestor_campo',
+            'acuerdos_quita.Monto_Descuento as quita_monto',
+            'acuerdos_quita.Archivo_Carta_Convenio as ruta_documento'
+        )
+        ->whereIn('detalle_rutas.ID_Detalle', function($query) {
+            $query->select(DB::raw('MAX(ID_Detalle)'))
+                  ->from('detalle_rutas')
+                  ->groupBy('ID_Cuenta');
+        });
 
-        $subqueryQuitas = DB::table('acuerdos_quita')
-            ->select(
-                'ID_Cuenta',
-                DB::raw('MAX(Monto_Descuento) as quita_maxima'),
-                DB::raw('MIN(Monto_Descuento) as quita_minima')
-            )
-            ->groupBy('ID_Cuenta');
+    $subqueryQuitas = DB::table('acuerdos_quita')
+        ->select(
+            'ID_Cuenta',
+            DB::raw('MAX(Monto_Descuento) as quita_maxima'),
+            DB::raw('MIN(Monto_Descuento) as quita_minima')
+        )
+        ->groupBy('ID_Cuenta');
 
-        $query = Deudor::join('cuentas_deuda', 'deudores.ID_Deudor', '=', 'cuentas_deuda.ID_Deudor')
-            ->join('catalogo_estatus', 'cuentas_deuda.ID_Estatus', '=', 'catalogo_estatus.ID_Estatus')
-            ->leftJoin('direcciones', 'deudores.ID_Deudor', '=', 'direcciones.ID_Deudor')
-            ->leftJoinSub($subqueryDetalle, 'ruta_info', function ($join) {
-                $join->on('cuentas_deuda.ID_Cuenta', '=', 'ruta_info.ID_Cuenta');
-            })
-            ->leftJoinSub($subqueryUltimaVisita, 'ultima_visita', function ($join) {
-                $join->on('cuentas_deuda.ID_Cuenta', '=', 'ultima_visita.ID_Cuenta');
-            })
-            ->leftJoinSub($subqueryQuitas, 'quitas_resumen', function ($join) {
-                $join->on('cuentas_deuda.ID_Cuenta', '=', 'quitas_resumen.ID_Cuenta');
-            })
-            ->leftJoinSub($subqueryVisitas, 'visitas_conteo', function ($join) {
-                $join->on('cuentas_deuda.ID_Cuenta', '=', 'visitas_conteo.ID_Cuenta');
-            })
-            ->whereIn('catalogo_estatus.ID_Etapa', [2, 3]) 
-            ->where('ruta_info.ID_Usuario_Asigno', $abogadoId) 
-            ->select(
-                'cuentas_deuda.ID_Cuenta',
-                'deudores.Nombre_completo as nombre_completo',
-                'deudores.RFC_CURP',
-                'deudores.Telefono_Principal',
-                'deudores.Correo',
-                'direcciones.Calle_Numero',
-                'direcciones.Colonia',
-                'direcciones.CP',
-                'cuentas_deuda.Banco_Origen as banco',
-                'cuentas_deuda.Dias_Mora',
-                'cuentas_deuda.Numero_Tarjeta',
-                'cuentas_deuda.Tipo_Tarjeta',
-                DB::raw('(cuentas_deuda.Saldo_Actual + IFNULL(cuentas_deuda.Intereses_Simples, 0) + IFNULL(cuentas_deuda.Intereses_Moratorios, 0)) as deuda_total'),
-                'catalogo_estatus.Nombre_Estatus as estado',
-                'quitas_resumen.quita_maxima',
-                'quitas_resumen.quita_minima',
-                'ruta_info.gestor_campo',
-                'ruta_info.ruta_comentarios',
-                'ruta_info.quita_monto',
-                'ruta_info.ruta_documento',
-                'ultima_visita.visita_observaciones', 
-                'ultima_visita.visita_firma',
-                'ultima_visita.visita_fotos',
-                'ultima_visita.visita_fecha',
-                'visitas_conteo.total_visitas as contador_visitas'
-            );
+    $query = Deudor::join('cuentas_deuda', 'deudores.ID_Deudor', '=', 'cuentas_deuda.ID_Deudor')
+        ->join('catalogo_estatus', 'cuentas_deuda.ID_Estatus', '=', 'catalogo_estatus.ID_Estatus')
+        ->leftJoin('direcciones', 'deudores.ID_Deudor', '=', 'direcciones.ID_Deudor')
+        ->leftJoinSub($subqueryDetalle, 'ruta_info', function ($join) {
+            $join->on('cuentas_deuda.ID_Cuenta', '=', 'ruta_info.ID_Cuenta');
+        })
+        ->leftJoinSub($subqueryUltimaVisita, 'ultima_visita', function ($join) {
+            $join->on('cuentas_deuda.ID_Cuenta', '=', 'ultima_visita.ID_Cuenta');
+        })
+        ->leftJoinSub($subqueryQuitas, 'quitas_resumen', function ($join) {
+            $join->on('cuentas_deuda.ID_Cuenta', '=', 'quitas_resumen.ID_Cuenta');
+        })
+        ->leftJoinSub($subqueryVisitas, 'visitas_conteo', function ($join) {
+            $join->on('cuentas_deuda.ID_Cuenta', '=', 'visitas_conteo.ID_Cuenta');
+        })
+        ->whereIn('catalogo_estatus.ID_Etapa', [2, 3]) 
+        ->where('ruta_info.ID_Usuario_Asigno', $abogadoId) 
+        ->select(
+            'cuentas_deuda.ID_Cuenta',
+            'deudores.Nombre_completo as nombre_completo',
+            'deudores.RFC_CURP',
+            'deudores.Telefono_Principal',
+            'deudores.Correo',
+            'direcciones.Calle_Numero',
+            'direcciones.Colonia',
+            'direcciones.CP',
+            'cuentas_deuda.Banco_Origen as banco',
+            'cuentas_deuda.Dias_Mora',
+            'cuentas_deuda.Numero_Tarjeta',
+            'cuentas_deuda.Tipo_Tarjeta',
+            DB::raw('(cuentas_deuda.Saldo_Actual + IFNULL(cuentas_deuda.Intereses_Simples, 0) + IFNULL(cuentas_deuda.Intereses_Moratorios, 0)) as deuda_total'),
+            'catalogo_estatus.Nombre_Estatus as estado',
+            'quitas_resumen.quita_maxima',
+            'quitas_resumen.quita_minima',
+            'ruta_info.gestor_campo',
+            'ruta_info.ruta_comentarios',
+            'ruta_info.quita_monto',
+            'ruta_info.ruta_documento',
+            'ultima_visita.visita_observaciones', 
+            'ultima_visita.visita_firma',
+            'ultima_visita.visita_fotos',
+            'ultima_visita.visita_fecha',
+            'visitas_conteo.total_visitas as contador_visitas'
+        );
 
-        if ($request->filled('nombre')) {
-            $query->where('deudores.Nombre_completo', 'like', '%' . $request->nombre . '%');
-        }
-
-        if ($request->filled('estatus') && $request->estatus !== 'Todos') {
-            $query->where('cuentas_deuda.ID_Estatus', $request->estatus);
-        }
-
-        $rutas = $query->get();
-
-        return view('abogado.rutas', compact('rutas', 'catalogoEstatusRutas', 'gestores'));
+    if ($request->filled('nombre')) {
+        $query->where('deudores.Nombre_completo', 'like', '%' . $request->nombre . '%');
     }
+
+    if ($request->filled('estatus') && $request->estatus !== 'Todos') {
+        $query->where('cuentas_deuda.ID_Estatus', $request->estatus);
+    }
+
+    $rutas = $query->get();
+
+    return view('abogado.rutas', compact('rutas', 'catalogoEstatusRutas', 'gestores'));
+}
 
     public function reasignar(Request $request, $idCuenta)
     {

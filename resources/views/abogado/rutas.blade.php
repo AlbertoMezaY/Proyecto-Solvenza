@@ -209,11 +209,13 @@
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-2">
+                        <!-- Sección Acuse PDF / Firma -->
                         <div class="bg-gray-900 p-3 rounded-lg border border-gray-700 flex flex-col items-center justify-start">
-                            <span class="text-blue-400 font-bold mb-2 text-xs uppercase text-center block w-full">Firma del Contacto</span>
-                            <div id="v-container-firma" class="w-full flex justify-center items-center flex-grow"></div>
+                            <span class="text-blue-400 font-bold mb-2 text-xs uppercase text-center block w-full">Acuse de Visita / Firma</span>
+                            <div id="v-container-firma" class="w-full flex justify-center items-center flex-grow min-h-[128px]"></div>
                         </div>
                         
+                        <!-- Sección Evidencias Fotográficas -->
                         <div class="bg-gray-900 p-3 rounded-lg border border-gray-700 md:col-span-2">
                             <span class="text-blue-400 font-bold mb-2 text-xs uppercase block text-center w-full">Evidencias Fotográficas</span>
                             <div id="v-container-fotos" class="grid grid-cols-2 gap-4 justify-center items-start"></div>
@@ -224,12 +226,10 @@
 
             <!-- Botones de Acción (Reasignar a Ruta o Asignar a Legal) -->
             <div id="div-btn-acciones" class="mt-6 flex justify-end gap-4 hidden">
-                <!-- Botón de Asignar a Legal -->
                 <button type="button" id="btn-mostrar-legal" class="px-6 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded transition-colors flex items-center justify-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"></path></svg>
                     Asignar a Legal
                 </button>
-                <!-- Botón de Reasignar a Ruta -->
                 <button type="button" id="btn-mostrar-reasignacion" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded transition-colors flex items-center justify-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                     Reasignar a Ruta
@@ -331,20 +331,17 @@ document.addEventListener('DOMContentLoaded', function() {
     const modal = document.getElementById('modal-ver-ruta');
     const btnCerrar = document.getElementById('btn-cerrar-modal');
     
-    // Elementos de Reasignación a Ruta
     const btnAccionesContainer = document.getElementById('div-btn-acciones');
     const btnMostrarReasignacion = document.getElementById('btn-mostrar-reasignacion');
     const seccionReasignacion = document.getElementById('seccion-reasignacion');
     const btnCancelarReasignacion = document.getElementById('btn-cancelar-reasignacion');
     const formReasignar = document.getElementById('form-reasignar');
     
-    // Elementos de Asignación Legal
     const btnMostrarLegal = document.getElementById('btn-mostrar-legal');
     const seccionLegal = document.getElementById('seccion-legal');
     const btnCancelarLegal = document.getElementById('btn-cancelar-legal');
     const formLegal = document.getElementById('form-legal');
 
-    // Elementos de Quita Manual
     const selectMontoReasignar = document.getElementById('select-monto-reasignar');
     const divMontoManual = document.getElementById('div-monto-manual');
     const inputMontoManual = document.getElementById('monto_manual');
@@ -352,6 +349,21 @@ document.addEventListener('DOMContentLoaded', function() {
     const optMinimaReasignar = document.getElementById('opt-minima-reasignar');
 
     const formatterVisual = new Intl.NumberFormat('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function formatAssetUrl(path) {
+    if (!path) return '';
+    if (path.startsWith('http://') || path.startsWith('https://')) return path;
+    
+    // Remueve barras iniciales sobrantes o duplicadas
+    let cleanPath = path.replace(/^\/+/, '');
+    
+    // Si la ruta aún no empieza con 'storage/', se le agrega
+    if (!cleanPath.startsWith('storage/')) {
+        cleanPath = 'storage/' + cleanPath;
+    }
+    
+    return '/' + cleanPath;
+}
 
     selectMontoReasignar.addEventListener('change', function() {
         if (this.value === 'manual') {
@@ -368,7 +380,6 @@ document.addEventListener('DOMContentLoaded', function() {
         button.addEventListener('click', function() {
             const data = JSON.parse(this.getAttribute('data-ruta'));
 
-            // Reiniciar visibilidad de formularios
             seccionReasignacion.classList.add('hidden');
             seccionLegal.classList.add('hidden');
             btnAccionesContainer.classList.add('hidden');
@@ -381,7 +392,6 @@ document.addEventListener('DOMContentLoaded', function() {
             optMinimaReasignar.value = data.quita_minima || 0;
             optMinimaReasignar.textContent = 'Quita Mínima ($' + formatterVisual.format(data.quita_minima || 0) + ')';
 
-            // Poblado de Datos
             document.getElementById('m-nombre').textContent = data.nombre_completo || 'N/A';
             document.getElementById('m-rfc-curp').textContent = (data.RFC_CURP || '') + ' / ' + (data.CURP || 'N/A');
             document.getElementById('m-telefono').textContent = data.Telefono_Principal || 'N/A';
@@ -407,12 +417,13 @@ document.addEventListener('DOMContentLoaded', function() {
                  document.getElementById('m-quita-seleccionada').value = 'Plan Especial / Sin descuento directo';
             }
 
+            // Descarga de Carta/Convenio asignada
             const linkDescarga = document.getElementById('link-descarga-doc');
             const noDocText = document.getElementById('no-doc-text');
             const docName = document.getElementById('doc-name');
 
             if (data.ruta_documento) {
-                linkDescarga.href = '/storage/' + data.ruta_documento;
+                linkDescarga.href = formatAssetUrl(data.ruta_documento);
                 linkDescarga.classList.remove('hidden');
                 noDocText.classList.add('hidden');
                 docName.textContent = 'Carta / Convenio';
@@ -435,41 +446,98 @@ document.addEventListener('DOMContentLoaded', function() {
                     document.getElementById('v-fecha').textContent = '';
                 }
 
+                // Renderizado condicional de Acuse PDF o Imagen de Firma
                 const containerFirma = document.getElementById('v-container-firma');
                 if (data.visita_firma) {
-                    let firmaSrc = data.visita_firma;
-                    if(firmaSrc.startsWith('/Users/')) firmaSrc = 'file://' + firmaSrc;
-                    
-                    containerFirma.innerHTML = `
-                        <div class="w-full h-32 bg-gray-800 flex items-center justify-center rounded border border-gray-600 overflow-hidden">
-                            <img src="${firmaSrc}" alt="Firma" class="w-full h-full object-contain p-2" onerror="this.onerror=null; this.outerHTML='<span class=\\'text-gray-500 text-xs text-center px-2\\'>Simulación Local</span>';">
-                        </div>`;
+                    const docUrl = formatAssetUrl(data.visita_firma);
+                    const esPdf = docUrl.toLowerCase().endsWith('.pdf') || docUrl.includes('/acuses/');
+
+                    if (esPdf) {
+                        // Tarjeta interactiva para consultar o descargar el Acuse PDF
+                        containerFirma.innerHTML = `
+                            <div class="w-full flex flex-col items-center justify-center p-3 bg-gray-800 rounded border border-gray-700 text-center">
+                                <svg class="w-10 h-10 text-red-500 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                                </svg>
+                                <span class="text-xs text-gray-300 font-semibold mb-2 block">Acuse PDF Registrado</span>
+                                <a href="${docUrl}" target="_blank" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded transition-colors inline-flex items-center gap-1">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                    Ver Acuse
+                                </a>
+                            </div>`;
+                    } else {
+                        // Muestra la imagen de la firma si fuera un trazado o imagen PNG
+                        containerFirma.innerHTML = `
+                            <div class="w-full h-32 bg-gray-800 flex items-center justify-center rounded border border-gray-600 overflow-hidden">
+                                <a href="${docUrl}" target="_blank" title="Ver firma en tamaño completo" class="w-full h-full flex items-center justify-center">
+                                    <img src="${docUrl}" alt="Firma" class="w-full h-full object-contain p-2 hover:scale-105 transition-transform" onerror="this.onerror=null; this.parentElement.outerHTML='<span class=\\'text-gray-500 text-xs text-center px-2\\'>No se pudo cargar la imagen</span>';">
+                                </a>
+                            </div>`;
+                    }
                 } else {
-                    containerFirma.innerHTML = '<div class="w-full h-32 flex items-center justify-center"><p class="text-gray-500 italic text-xs text-center">Sin firma capturada</p></div>';
+                    containerFirma.innerHTML = '<div class="w-full h-32 flex items-center justify-center"><p class="text-gray-500 italic text-xs text-center">Sin acuse o firma registrada</p></div>';
                 }
 
+                // Renderizado de Fotografías de Evidencia (Actualizado)
                 const containerFotos = document.getElementById('v-container-fotos');
                 containerFotos.innerHTML = '';
-                
+
                 if (data.visita_fotos) {
-                    const fotosArray = data.visita_fotos.split('@@@');
-                    fotosArray.forEach(fotoData => {
-                        const partes = fotoData.split('|||');
-                        if(partes.length === 2) {
-                            const tipo = partes[0];
-                            let url = partes[1];
-                            if(url.startsWith('/Users/')) url = 'file://' + url;
-                            
+                    let listaFotos = [];
+
+                    // 1. Si viene como un Array o JSON directo de Laravel
+                    if (Array.isArray(data.visita_fotos)) {
+                        listaFotos = data.visita_fotos;
+                    } else if (typeof data.visita_fotos === 'string') {
+                        // 2. Si viene serializado en string (JSON string, @@@, o ruta simple)
+                        if (data.visita_fotos.trim().startsWith('[')) {
+                            try { listaFotos = JSON.parse(data.visita_fotos); } catch(e) {}
+                        } else if (data.visita_fotos.includes('@@@')) {
+                            listaFotos = data.visita_fotos.split('@@@');
+                        } else {
+                            listaFotos = [data.visita_fotos];
+                        }
+                    }
+
+                    if (listaFotos.length > 0) {
+                        listaFotos.forEach(item => {
+                            let tipo = 'Evidencia';
+                            let rutaRaw = '';
+
+                            if (typeof item === 'object' && item !== null) {
+                                // Soporte para clave URL_Foto de DB o url/ruta
+                                rutaRaw = item.URL_Foto || item.url || item.ruta || '';
+                                tipo = item.Tipo_Evidencia || item.tipo || 'Evidencia';
+                            } else if (typeof item === 'string') {
+                                let fotoStr = item.trim();
+                                if (!fotoStr) return;
+
+                                if (fotoStr.includes('|||')) {
+                                    const partes = fotoStr.split('|||');
+                                    tipo = partes[0].trim() || 'Evidencia';
+                                    rutaRaw = partes[1].trim();
+                                } else {
+                                    rutaRaw = fotoStr;
+                                }
+                            }
+
+                            if (!rutaRaw) return;
+
+                            const fotoUrl = formatAssetUrl(rutaRaw);
+
                             containerFotos.innerHTML += `
                                 <div class="text-center flex flex-col items-center justify-between w-full">
-                                    <div class="w-full h-32 bg-gray-800 flex items-center justify-center rounded border border-gray-600 mb-2 overflow-hidden">
-                                        <img src="${url}" alt="${tipo}" class="w-full h-full object-cover" onerror="this.onerror=null; this.outerHTML='<span class=\\'text-gray-500 text-xs text-center px-2\\'>Simulación Local</span>';">
-                                    </div>
+                                    <a href="${fotoUrl}" target="_blank" title="Ampliar ${tipo}" class="w-full h-32 bg-gray-800 flex items-center justify-center rounded border border-gray-600 mb-2 overflow-hidden group">
+                                        <img src="${fotoUrl}" alt="${tipo}" class="w-full h-full object-cover group-hover:scale-105 transition-transform" 
+                                             onerror="console.error('Error cargando imagen en URL:', '${fotoUrl}'); this.onerror=null; this.parentElement.outerHTML='<div class=\\'w-full h-32 bg-gray-800 flex items-center justify-center rounded border border-gray-600 mb-2\\'><span class=\\'text-gray-500 text-xs text-center px-2\\'>Imagen no encontrada</span></div>';">
+                                    </a>
                                     <span class="text-gray-400 text-xs font-semibold px-2 py-1 bg-gray-800 rounded w-full truncate" title="${tipo}">${tipo}</span>
                                 </div>
                             `;
-                        }
-                    });
+                        });
+                    } else {
+                        containerFotos.innerHTML = '<div class="col-span-2 w-full h-32 flex items-center justify-center"><p class="text-gray-500 italic text-xs text-center">Sin fotografías capturadas</p></div>';
+                    }
                 } else {
                     containerFotos.innerHTML = '<div class="col-span-2 w-full h-32 flex items-center justify-center"><p class="text-gray-500 italic text-xs text-center">Sin fotografías capturadas</p></div>';
                 }
@@ -478,7 +546,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 sectionVisita.classList.add('hidden');
             }
 
-            // Mostrar los botones SOLO si el estatus es Carta Entregada o No Localizado
             if (data.estado === 'Carta Entregada' || data.estado === 'No Localizado') {
                 btnAccionesContainer.classList.remove('hidden');
                 formReasignar.action = `/abogado/rutas/reasignar/${data.ID_Cuenta}`;
@@ -489,7 +556,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Lógica mostrar formulario reasignación
     btnMostrarReasignacion.addEventListener('click', function() {
         seccionReasignacion.classList.remove('hidden');
         btnAccionesContainer.classList.add('hidden');
@@ -500,7 +566,6 @@ document.addEventListener('DOMContentLoaded', function() {
         btnAccionesContainer.classList.remove('hidden');
     });
 
-    // Lógica mostrar formulario legal
     btnMostrarLegal.addEventListener('click', function() {
         seccionLegal.classList.remove('hidden');
         btnAccionesContainer.classList.add('hidden');
@@ -511,7 +576,6 @@ document.addEventListener('DOMContentLoaded', function() {
         btnAccionesContainer.classList.remove('hidden');
     });
 
-    // Cerrar Modal
     btnCerrar.addEventListener('click', () => {
         modal.classList.add('hidden');
     });

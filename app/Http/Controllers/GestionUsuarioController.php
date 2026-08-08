@@ -35,7 +35,7 @@ class GestionUsuarioController extends Controller
             $usuario = new Usuario();
             $usuario->Nombre = $request->nombre;
             $usuario->Correo = $request->correo; 
-            $usuario->password = Hash::make($request->password); // Encriptación obligatoria
+            $usuario->Password = Hash::make($request->password); // Encriptación obligatoria
             $usuario->ID_Rol = $request->id_rol;
             $usuario->Activo = 1; // 1 = Activo por defecto
             $usuario->save();
@@ -66,7 +66,7 @@ class GestionUsuarioController extends Controller
             
             // Si el usuario escribió una nueva contraseña en el modal, la actualizamos.
             if ($request->filled('password')) {
-                $usuario->password = Hash::make($request->password);
+                $usuario->Password = Hash::make($request->password);
             }
             
             $usuario->save();
