@@ -193,7 +193,6 @@
                         @if(isset($cuentas))
                             @forelse($cuentas as $cuenta)
                                 @php
-                                    // CORRECCIÓN APLICADA AQUÍ: Se usan las variables del Controller
                                     $deuda = $cuenta->Deuda_Total_Calculada > 0 ? $cuenta->Deuda_Total_Calculada : ($cuenta->Saldo_Actual ?? 0);
                                     $maximoCobrar = $cuenta->quita_maxima_calculada ?? 0;
                                     $minimoCobrar = $cuenta->quita_minima_calculada ?? 0;
@@ -295,10 +294,9 @@
                                                 <p><strong class="text-gray-500">Usuario Asignado:</strong> <span class="text-white">{{ $cuenta->usuarioAsignado->Nombre ?? 'SIN ASIGNAR' }}</span></p>
                                             </div>
 
-                                            <!-- SECCIÓN AÑADIDA: ÚLTIMO COMENTARIO -->
-                                                    <div class="text-sm text-gray-300 border-t border-gray-800 pt-3 mt-3">
-                                                        <div class="flex flex-col">
-                                                        <div class="flex justify-between items-end mb-1">
+                                            <div class="text-sm text-gray-300 border-t border-gray-800 pt-3 mt-3">
+                                                <div class="flex flex-col">
+                                                    <div class="flex justify-between items-end mb-1">
                                                         <strong class="text-gray-500">Último Comentario Registrado:</strong>
                                                         @if($cuenta->fecha_ultimo_comentario)
                                                             <span class="text-xs text-gray-500 font-mono bg-[#111111] px-2 py-0.5 rounded border border-gray-800">
@@ -310,7 +308,6 @@
                                                         {{ $cuenta->ultimo_comentario ?? 'No hay comentarios en el histórico de esta cuenta.' }}
                                                     </span>
                                                 </div>
-                                            </div>
                                             </div>
                                         </div>
 
@@ -334,10 +331,19 @@
                 </table>
             </div>
             
-            <div class="mt-6 w-full pb-8">
+            <div class="mt-6 w-full pb-2">
                 @if(isset($cuentas) && $cuentas instanceof \Illuminate\Pagination\LengthAwarePaginator)
                     {{ $cuentas->appends(request()->query())->links() }}
                 @endif
+            </div>
+
+            <!-- NUEVO BOTÓN PARA EXPORTAR HISTORIAL -->
+            <div class="mt-4 mb-8 flex justify-end w-full">
+                <!-- Asegúrate de tener declarada la ruta 'admin.gestion_deudores.exportar' en tu web.php -->
+                <a href="{{ route('admin.gestion_deudores.exportar') }}" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold py-3 px-6 rounded-lg flex items-center transition-colors shadow-lg border border-emerald-500">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    Imprimir Historial de Gestiones (Excel)
+                </a>
             </div>
 
         </div>
@@ -366,7 +372,6 @@
                     </select>
                 </div>
 
-                <!-- CAMPO AÑADIDO: TEXTAREA -->
                 <div class="mb-6">
                     <label class="block text-gray-400 text-xs mb-2 uppercase font-bold tracking-wider">Motivo de Reasignación (Comentarios):</label>
                     <textarea name="comentario" rows="3" class="w-full bg-black text-white border border-gray-700 rounded-lg p-2.5 focus:ring-blue-600 focus:border-blue-600 text-sm" required placeholder="Describe el motivo de la reasignación..."></textarea>

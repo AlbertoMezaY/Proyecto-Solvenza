@@ -8,7 +8,7 @@
 </head>
 <body class="bg-black text-gray-200 min-h-screen font-sans flex">
 
-    <!-- BARRA LATERAL -->
+    <!-- BARRA LATERAL (Sin cambios) -->
     <aside class="w-64 bg-[#121212] border-r border-gray-800 flex flex-col justify-between hidden md:flex shrink-0">
         <div>
             <div class="p-6 border-b border-gray-800">
@@ -37,8 +37,7 @@
                     <span>Delegación de Carteras</span>
                 </a>
                 
-                <!-- ACTIVO: PROMESAS DE PAGO -->
-                <a href="{{ route('admin.promesas') }}" class="flex items-center space-x-3 text-white bg-[#1a1a1a] shadow-sm border border-transparent px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
+                <a href="{{ route('admin.promesas') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
                     <span>🤝</span> <span>Promesas de Pago</span>
                 </a>
 
@@ -90,7 +89,7 @@
             
             <div class="pb-2 border-b border-gray-800/50">
                 <h2 class="text-2xl font-bold text-white tracking-wide">Bienvenido de nuevo, {{ Auth::user()->Nombre ?? 'Usuario' }}</h2>
-                <p class="text-xs text-gray-500 mt-1">Aquí está el resumen operativo de las carteras de cobranza para hoy.</p>
+                <p class="text-xs text-gray-500 mt-1">Aquí está el resumen operativo de las carteras de cobranza</p>
             </div>
 
             <!-- ZONA SUPERIOR: KPIs -->
@@ -123,25 +122,27 @@
                     @endif
                 </a>
                 
-                <!-- NUEVO KPI: SUMATORIA QUITA MÁXIMA -->
                 <div class="bg-[#121212] border border-gray-800 p-5 rounded-xl hover:border-gray-700 transition-all duration-300">
                     <p class="text-[11px] font-medium text-gray-500 uppercase tracking-wider">Total Quita Máxima</p>
                     <h3 class="text-2xl font-bold text-white mt-1 font-mono">${{ number_format($sumQuitaMaxima ?? 0, 2) }}</h3>
                     <span class="text-[10px] text-emerald-500/80">En todo el sistema</span>
                 </div>
 
-                <!-- NUEVO KPI: SUMATORIA QUITA MÍNIMA -->
                 <div class="bg-[#121212] border border-gray-800 p-5 rounded-xl hover:border-gray-700 transition-all duration-300">
                     <p class="text-[11px] font-medium text-gray-500 uppercase tracking-wider">Total Quita Mínima</p>
                     <h3 class="text-2xl font-bold text-white mt-1 font-mono">${{ number_format($sumQuitaMinima ?? 0, 2) }}</h3>
                     <span class="text-[10px] text-amber-500/80">En todo el sistema</span>
                 </div>
                 
-                <div class="bg-[#121212] border border-gray-800 p-5 rounded-xl hover:border-gray-700 transition-all duration-300">
-                    <p class="text-[11px] font-medium text-gray-500 uppercase tracking-wider">Rutas Activas</p>
+                <!-- KPI ACTUALIZADO: Rutas Activas ahora es un enlace -->
+                <a href="{{ route('admin.rutas') }}" class="block bg-[#121212] border border-gray-800 p-5 rounded-xl hover:border-gray-700 hover:bg-[#1a1a1a] transition-all duration-300 cursor-pointer group">
+                    <div class="flex justify-between items-start">
+                        <p class="text-[11px] font-medium text-gray-500 uppercase tracking-wider group-hover:text-blue-500/80 transition">Rutas Activas</p>
+                        <span class="text-gray-700 group-hover:text-gray-500 text-xs">&rarr;</span>
+                    </div>
                     <h3 class="text-2xl font-bold text-white mt-1 font-mono">{{ number_format($rutasActivas ?? 0) }}</h3>
-                    <span class="text-[10px] text-gray-600">Gestores en campo hoy</span>
-                </div>
+                    <span class="text-[10px] text-blue-500/80">Gestores en campo hoy</span>
+                </a>
 
             </div>
 
@@ -197,44 +198,51 @@
                         </div>
                     </div>
 
-                    <!-- Panel Izquierdo Inferior: Promesas de Pago -->
-                    <div class="bg-[#121212] border border-gray-800 rounded-xl p-5">
-                        <div class="flex justify-between items-center mb-6">
-                            <h4 class="text-sm font-semibold text-gray-300">Promesas de Pago (Para Hoy)</h4>
-                            <span class="bg-gray-800 text-gray-400 text-[10px] px-2 py-1 rounded border border-gray-700">0 pendientes</span>
+                    <!-- NUEVO PANEL: Explorador Global de Cuentas (Sustituye a Promesas) -->
+                    <div class="bg-[#121212] border border-gray-800 rounded-xl p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-center mb-4">
+                                <h4 class="text-sm font-semibold text-gray-300">Explorador de Cuentas</h4>
+                            </div>
+                            <p class="text-xs text-gray-500 mb-5">Busca rápidamente cualquier cuenta en el sistema</p>
+                            
+                            <!-- Asume que tu ruta gestion_deudores acepta un input 'buscar' -->
+                            <form action="{{ route('admin.gestion_deudores') }}" method="GET" class="flex gap-3 mb-4">
+                                <input type="text" name="buscar" placeholder="Buscar por Nombre, ID o Teléfono..." class="flex-1 bg-[#1a1a1a] border border-gray-700 rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:border-indigo-500 transition-colors">
+                                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                                    Buscar
+                                </button>
+                            </form>
                         </div>
-                        <div class="flex flex-col items-center justify-center py-8 text-center bg-[#1a1a1a]/30 rounded-lg border border-dashed border-gray-800">
-                            <span class="text-2xl mb-2 grayscale opacity-30">📅</span>
-                            <p class="text-xs text-gray-500">No hay promesas de pago registradas que venzan el día de hoy.</p>
+
+                        <div class="pt-4 border-t border-gray-800 flex justify-between items-center">
+                            <span class="text-[11px] text-gray-500">Universo total: <strong class="text-white">{{ number_format($totalCuentas ?? 0) }} cuentas</strong></span>
+                            <a href="{{ route('admin.gestion_deudores') }}" class="text-xs text-indigo-400 hover:text-indigo-300 transition-colors flex items-center gap-1 group">
+                                Ver directorio completo <span class="group-hover:translate-x-1 transition-transform">&rarr;</span>
+                            </a>
                         </div>
                     </div>
 
                 </div>
 
-                <!-- COLUMNA LATERAL -->
+                <!-- COLUMNA LATERAL (Sin cambios) -->
                 <div class="space-y-6">
                     
-                    <!-- Panel Derecho Superior: Distribución por Banco (ACTUALIZADO CON MEDIA DE QUITAS) -->
                     <div class="bg-[#121212] border border-gray-800 rounded-xl p-5">
                         <h4 class="text-sm font-semibold text-gray-300 mb-1">Cartera por Banco</h4>
-                        <p class="text-[10px] text-gray-500 mb-4 uppercase tracking-wider">Cálculo en base a Media de Quitas</p>
+                        <p class="text-[10px] text-gray-500 mb-4 uppercase tracking-wider">Media de Quitas</p>
                         <div class="space-y-5 text-xs">
                             
                             @forelse($carteraPorBanco as $index => $cartera)
                                 @php
-                                    // Calcula el porcentaje para rellenar la barra de progreso
                                     $porcentaje = $totalMontoOriginal > 0 ? ($cartera->total_monto / $totalMontoOriginal) * 100 : 0;
-                                    
-                                    // Alterna colores para que se vea estético
                                     $colores = ['bg-red-600', 'bg-blue-600', 'bg-emerald-500', 'bg-amber-500', 'bg-purple-500', 'bg-cyan-500'];
                                     $colorBarra = $colores[$index % count($colores)];
                                 @endphp
                                 
                                 <div>
                                     <div class="flex justify-between text-gray-400 mb-2">
-                                        <!-- Muestra el nombre del banco o 'Sin Banco' si viene nulo -->
                                         <span>{{ $cartera->Banco_Origen ?: 'Sin Banco' }}</span>
-                                        <!-- Muestra el total formateado a moneda -->
                                         <span class="text-white font-mono">${{ number_format($cartera->total_monto, 2) }}</span>
                                     </div>
                                     <div class="w-full bg-gray-800 rounded-full h-1.5 overflow-hidden">
@@ -250,7 +258,6 @@
                         </div>
                     </div>
 
-                    <!-- NUEVO PANEL: Top de Cuentas por Cobrar -->
                     <div class="bg-[#121212] border border-gray-800 rounded-xl p-5">
                         <h4 class="text-sm font-semibold text-gray-300 mb-5">Top de Cuentas por Cobrar</h4>
                         <div class="space-y-4">

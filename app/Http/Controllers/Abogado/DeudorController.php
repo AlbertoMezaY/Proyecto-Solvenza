@@ -25,8 +25,7 @@ class DeudorController extends Controller
         $catalogoEstatusModal = DB::table('catalogo_estatus')
             ->whereNotIn('Nombre_Estatus', [
                 'Carta Entregada',
-                'No Vive / Trabaja Ahi', 
-                'No Vive/Trabaja Ahí',   
+                'No Localizado', 
                 'En Proceso Judicial'
             ])
             ->get();
@@ -38,12 +37,14 @@ class DeudorController extends Controller
             ->distinct()
             ->pluck('Banco_Origen');
 
-        // Subconsulta: Quitas
+        // Subconsulta: Quitas modificada para traer los porcentajes
         $subqueryQuitas = DB::table('acuerdos_quita')
             ->select(
                 'ID_Cuenta',
                 DB::raw('MAX(Monto_Descuento) as quita_maxima'),
-                DB::raw('MIN(Monto_Descuento) as quita_minima')
+                DB::raw('MIN(Monto_Descuento) as quita_minima'),
+                DB::raw('MIN(Porcentaje) as porcentaje_minimo'), // Corresponde al monto mayor a pagar
+                DB::raw('MAX(Porcentaje) as porcentaje_maximo')  // Corresponde al monto menor a pagar
             )
             ->groupBy('ID_Cuenta');
 
@@ -58,7 +59,6 @@ class DeudorController extends Controller
         $idsContador = DB::table('catalogo_estatus')
             ->whereIn('Nombre_Estatus', [
                 'No Contesta / Buzón',
-                'No Contesta/Buzón',
                 'Cuelga la Llamada',
                 'Recado con Tercero',
                 'Contacto Establecido'
@@ -81,8 +81,10 @@ class DeudorController extends Controller
             ->select('h1.ID_Cuenta', 'h1.comentarios as ultimo_comentario')
             ->whereRaw('h1.ID_Gestion = (SELECT MAX(h2.ID_Gestion) FROM historial_gestiones as h2 WHERE h2.ID_Cuenta = h1.ID_Cuenta)');
 
-        // Iniciamos la consulta base
-        $query = Deudor::join('cuentas_deuda', 'deudores.ID_Deudor', '=', 'cuentas_deuda.ID_Deudor')
+        // Iniciamos la consulta base con el Join de catalogo_buckets
+        $query = DB::table('deudores')
+            ->join('cuentas_deuda', 'deudores.ID_Deudor', '=', 'cuentas_deuda.ID_Deudor')
+            ->leftJoin('catalogo_buckets', 'cuentas_deuda.ID_Bucket', '=', 'catalogo_buckets.ID_Bucket') // Nuevo Join
             ->leftJoin('direcciones', 'deudores.ID_Deudor', '=', 'direcciones.ID_Deudor')
             ->leftJoinSub($subqueryQuitas, 'quitas', function ($join) {
                 $join->on('cuentas_deuda.ID_Cuenta', '=', 'quitas.ID_Cuenta');
@@ -112,7 +114,7 @@ class DeudorController extends Controller
                 'deudores.ID_Deudor', 
                 'cuentas_deuda.ID_Cuenta',
                 'cuentas_deuda.ID_Usuario_Asignado',
-                'deudores.Nombre_completo as nombre_completo',
+                'deudores.Nombre_Completo as nombre_completo',
                 'deudores.RFC_CURP',
                 'deudores.Telefono_Principal',
                 'deudores.Correo',
@@ -122,8 +124,11 @@ class DeudorController extends Controller
                 'cuentas_deuda.Monto_Original', 
                 'cuentas_deuda.Saldo_Actual', 
                 DB::raw('(cuentas_deuda.Saldo_Actual + IFNULL(cuentas_deuda.Intereses_Simples, 0) + IFNULL(cuentas_deuda.Intereses_Moratorios, 0)) as deuda_total'),
+                'catalogo_buckets.Nombre_Bucket', // Nuevo campo
                 'quitas.quita_maxima',
                 'quitas.quita_minima',
+                'quitas.porcentaje_minimo',       // Nuevo campo
+                'quitas.porcentaje_maximo',       // Nuevo campo
                 'docs.quita_seleccionada',
                 'docs.Archivo_Carta_Convenio',
                 'cuentas_deuda.Saldo_Vencido',
@@ -142,6 +147,10 @@ class DeudorController extends Controller
             );
 
         // --- LÓGICA DE FILTROS ---
+        if ($request->filled('buscar_cuenta')) {
+            $query->where('cuentas_deuda.ID_Cuenta', $request->buscar_cuenta);
+        }
+
         $estadosBloqueados = ['Promesa de Pago', 'Revisión Legal', 'En Ruta', 'Cuenta Incobrable', 'Cuenta Pagada', 'Teléfonos Inválidos', 'Negativa de Pago', 'Convenio en Marcha'];
 
         if ($request->filled('estatus') && $request->estatus !== 'Todos') {
@@ -169,7 +178,7 @@ class DeudorController extends Controller
         }
 
         if ($request->filled('nombre')) {
-            $query->where('deudores.Nombre_completo', 'like', '%' . $request->nombre . '%');
+            $query->where('deudores.Nombre_Completo', 'like', '%' . $request->nombre . '%');
         }
         if ($request->filled('banco') && $request->banco !== 'Todos') {
             $query->where('cuentas_deuda.Banco_Origen', $request->banco);
@@ -185,17 +194,17 @@ class DeudorController extends Controller
                     $query->orderByRaw('(cuentas_deuda.Saldo_Actual + IFNULL(cuentas_deuda.Intereses_Simples, 0) + IFNULL(cuentas_deuda.Intereses_Moratorios, 0)) ASC');
                     break;
                 case 'az':
-                    $query->orderBy('deudores.Nombre_completo', 'asc');
+                    $query->orderBy('deudores.Nombre_Completo', 'asc');
                     break;
                 case 'za': 
-                    $query->orderBy('deudores.Nombre_completo', 'desc');
+                    $query->orderBy('deudores.Nombre_Completo', 'desc');
                     break;
                 default:
-                    $query->orderBy('deudores.Nombre_completo', 'asc');
+                    $query->orderBy('deudores.Nombre_Completo', 'asc');
                     break;
             }
         } else {
-            $query->orderBy('deudores.Nombre_completo', 'asc');
+            $query->orderBy('deudores.Nombre_Completo', 'asc');
         }
 
         $deudores = $query->get();
@@ -225,9 +234,9 @@ class DeudorController extends Controller
         return view('abogado.deudores', compact('deudores', 'catalogoEstatus', 'catalogoEstatusModal', 'bancos', 'gestores', 'estadosBloqueados'));
     }
 
-    // NUEVO MÉTODO PARA ACTUALIZAR ÚNICAMENTE LOS DATOS DE CONTACTO Y DIRECCIÓN
     public function actualizarDatos(Request $request, $idCuenta)
     {
+        // ... (Tu código actual para actualizar datos se mantiene igual)
         $request->validate([
             'nuevo_telefono' => 'nullable|string|max:50',
             'nuevo_correo' => 'nullable|email|max:255',
@@ -246,7 +255,6 @@ class DeudorController extends Controller
             
             $idDeudor = $cuentaActual->ID_Deudor;
 
-            // 1. Actualizar tabla Deudores
             $datosDeudorUpdate = [];
             if ($request->filled('nuevo_telefono')) $datosDeudorUpdate['Telefono_Principal'] = $request->nuevo_telefono;
             if ($request->filled('nuevo_correo')) $datosDeudorUpdate['Correo'] = $request->nuevo_correo;
@@ -255,7 +263,6 @@ class DeudorController extends Controller
                 DB::table('deudores')->where('ID_Deudor', $idDeudor)->update($datosDeudorUpdate);
             }
 
-            // 2. Actualizar tabla Direcciones
             $datosDireccionUpdate = [];
             if ($request->filled('nueva_calle')) $datosDireccionUpdate['Calle_Numero'] = $request->nueva_calle;
             if ($request->filled('nueva_colonia')) $datosDireccionUpdate['Colonia'] = $request->nueva_colonia;
@@ -282,6 +289,7 @@ class DeudorController extends Controller
 
     public function actualizarEstatus(Request $request, $idCuenta)
     {
+        // ... (Tu código actual para actualizar estatus se mantiene igual)
         $request->validate([
             'id_estatus' => 'required|integer',
             'comentarios' => 'required|string|max:1000',
@@ -328,7 +336,6 @@ class DeudorController extends Controller
             $isEnRuta = ($estatus->Nombre_Estatus === 'En Ruta');
             $dispararEnRuta = false;
 
-            // --- LÓGICA DE SUBIDA DE DOCUMENTOS (TABLA ACUERDOS_QUITA) ---
             $idQuitaAsignada = null;
 
             if ($request->hasFile('documento_quita')) {
@@ -355,6 +362,7 @@ class DeudorController extends Controller
                         $idQuitaAsignada = DB::table('acuerdos_quita')->insertGetId([
                             'ID_Cuenta' => $idCuenta,
                             'Monto_Descuento' => 0,
+                            'Porcentaje' => 0, 
                             'Archivo_Carta_Convenio' => $path
                         ]);
                     }
@@ -366,8 +374,6 @@ class DeudorController extends Controller
                     ->where('Monto_Descuento', $request->monto_quita)
                     ->value('ID_Quita');
             }
-            
-            // --- LÓGICA DE NEGOCIO Y ESTATUS ---
             
             if ($isEnRuta || $isDerivacionRuta) {
                 if ($request->filled('id_gestor')) {
@@ -398,7 +404,8 @@ class DeudorController extends Controller
                         'ID_Usuario_Asigno' => Auth::id(), 
                         'Orden_Visita'      => $estatus->ID_Estatus,
                         'ID_Quita'          => $idQuitaAsignada,
-                        'Comentarios'       => $request->comentarios
+                        'Comentarios'       => $request->comentarios,
+                        'Estado_Visita'     => 'Pendiente'
                     ]);
                 }
 
@@ -413,7 +420,7 @@ class DeudorController extends Controller
             elseif (in_array($estatus->Nombre_Estatus, ['Revisión Legal', 'Cuenta Incobrable', 'Cuenta Pagada'])) {
                 $idUsuarioAsignado = null; 
                 if ($estatus->Nombre_Estatus === 'Revisión Legal' && $request->filled('despacho')) {
-                    $comentarioFinal = "Despacho asignado: " . $request->despacho . " | " . $comentarioFinal;
+                    $comhomentarioFinal = "Despacho asignado: " . $request->despacho . " | " . $comentarioFinal;
                 }
             }
             elseif ($estatus->Nombre_Estatus === 'Promesa de Pago') {
@@ -437,7 +444,6 @@ class DeudorController extends Controller
 
             $estatusContador = [
                 'No Contesta / Buzón',
-                'No Contesta/Buzón',
                 'Cuelga la Llamada',
                 'Recado con Tercero',
                 'Contacto Establecido'

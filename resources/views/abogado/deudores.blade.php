@@ -39,6 +39,11 @@
                 @if(request('ordenar'))
                     <input type="hidden" name="ordenar" value="{{ request('ordenar') }}">
                 @endif
+                
+                <!-- Parámetro de Dashboard Mantenido Oculto -->
+                @if(request('buscar_cuenta'))
+                    <input type="hidden" name="buscar_cuenta" value="{{ request('buscar_cuenta') }}">
+                @endif
 
                 <div class="flex-1 min-w-[200px]">
                     <label for="nombre" class="block text-gray-400 text-xs font-bold mb-2 uppercase">Nombre Completo</label>
@@ -117,9 +122,11 @@
                             </td>
                             <td class="px-6 py-4 text-green-400 font-semibold">
                                 ${{ number_format($deudor->quita_maxima ?? 0, 2) }}
+                                @if(isset($deudor->porcentaje_minimo)) <span class="text-xs text-gray-500 font-normal">({{ $deudor->porcentaje_minimo }}% desc)</span> @endif
                             </td>
                             <td class="px-6 py-4 text-green-400 font-semibold">
                                 ${{ number_format($deudor->quita_minima ?? 0, 2) }}
+                                @if(isset($deudor->porcentaje_maximo)) <span class="text-xs text-gray-500 font-normal">({{ $deudor->porcentaje_maximo }}% desc)</span> @endif
                             </td>
                             <td class="px-6 py-4">{{ $deudor->banco }}</td>
                             <td class="px-6 py-4">
@@ -255,9 +262,10 @@
                         <li><span class="font-bold text-gray-500">Núm. Tarjeta:</span> <span id="m-tarjeta"></span></li>
                         <li><span class="font-bold text-gray-500">Tipo Tarjeta:</span> <span id="m-tipo-tarjeta"></span></li>
                         
-                        <li class="border-t border-gray-700 mt-2 pt-2"><span class="font-bold text-gray-500">Deuda Total Calculada:</span> <span class="text-red-400 font-bold">$<span id="m-deuda-total"></span></span></li>
-                        <li><span class="font-bold text-gray-500">Quita Máxima:</span> <span class="text-green-400 font-bold">$<span id="m-quita-maxima"></span></span></li>
-                        <li><span class="font-bold text-gray-500">Quita Mínima:</span> <span class="text-green-400 font-bold">$<span id="m-quita-minima"></span></span></li>
+                        <li class="border-t border-gray-700 mt-2 pt-2"><span class="font-bold text-gray-500">Bucket:</span> <span id="m-bucket" class="text-yellow-400"></span></li>
+                        <li><span class="font-bold text-gray-500">Deuda Total Calculada:</span> <span class="text-red-400 font-bold">$<span id="m-deuda-total"></span></span></li>
+                        <li><span class="font-bold text-gray-500">Quita Máxima Ofrecida:</span> <span class="text-green-400 font-bold">$<span id="m-quita-maxima"></span></span> <span id="m-pct-maximo" class="text-xs text-gray-500"></span></li>
+                        <li><span class="font-bold text-gray-500">Quita Mínima Ofrecida:</span> <span class="text-green-400 font-bold">$<span id="m-quita-minima"></span></span> <span id="m-pct-minimo" class="text-xs text-gray-500"></span></li>
                     </ul>
                 </div>
             </div>
@@ -587,7 +595,7 @@ document.addEventListener('DOMContentLoaded', function() {
         formActualizarDatos.action = `/abogado/deudores/actualizar-datos/${data.ID_Cuenta}`;
 
         document.getElementById('m-nombre').textContent = data.nombre_completo || 'N/A';
-        document.getElementById('m-rfc-curp').textContent = (data.RFC_CURP || '') + ' / ' + (data.CURP || 'N/A');
+        document.getElementById('m-rfc-curp').textContent = data.RFC_CURP || 'N/A';
         document.getElementById('m-telefono').textContent = data.Telefono_Principal || '';
         document.getElementById('m-correo').textContent = data.Correo || '';
         document.getElementById('m-calle').textContent = data.Calle_Numero || '';
@@ -595,7 +603,7 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('m-cp').textContent = data.CP || '';
         
         document.getElementById('edit-nombre').value = data.nombre_completo || '';
-        document.getElementById('edit-rfc').value = (data.RFC_CURP || '') + ' / ' + (data.CURP || '');
+        document.getElementById('edit-rfc').value = data.RFC_CURP || '';
         document.getElementById('edit-telefono').value = data.Telefono_Principal || '';
         document.getElementById('edit-correo').value = data.Correo || '';
         document.getElementById('edit-calle').value = data.Calle_Numero || '';
@@ -606,6 +614,9 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('m-dias').textContent = data.Dias_Mora || '0';
         document.getElementById('m-tarjeta').textContent = data.Numero_Tarjeta || 'N/A';
         document.getElementById('m-tipo-tarjeta').textContent = data.Tipo_Tarjeta || 'N/A';
+        
+        // Agregar Bucket
+        document.getElementById('m-bucket').textContent = data.Nombre_Bucket ? data.Nombre_Bucket.toUpperCase() : 'NO ASIGNADO';
 
         window.currentQuitaMaxima = data.quita_maxima ? parseFloat(data.quita_maxima).toFixed(2) : 0;
         window.currentQuitaMinima = data.quita_minima ? parseFloat(data.quita_minima).toFixed(2) : 0;
@@ -613,6 +624,19 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('m-deuda-total').textContent = formatterVisual.format(data.deuda_total || 0);
         document.getElementById('m-quita-maxima').textContent = formatterVisual.format(data.quita_maxima || 0);
         document.getElementById('m-quita-minima').textContent = formatterVisual.format(data.quita_minima || 0);
+        
+        // Mostrar los porcentajes
+        if (data.porcentaje_minimo) {
+            document.getElementById('m-pct-maximo').textContent = `(${data.porcentaje_minimo}% descuento)`;
+        } else {
+            document.getElementById('m-pct-maximo').textContent = '';
+        }
+
+        if (data.porcentaje_maximo) {
+            document.getElementById('m-pct-minimo').textContent = `(${data.porcentaje_maximo}% descuento)`;
+        } else {
+            document.getElementById('m-pct-minimo').textContent = '';
+        }
 
         optMaximaRuta.value = window.currentQuitaMaxima;
         optMaximaRuta.textContent = 'Quita Máxima ($' + formatterVisual.format(data.quita_maxima || 0) + ')';
@@ -780,7 +804,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const data = JSON.parse(this.getAttribute('data-deudor'));
             
             document.getElementById('h-nombre').textContent = data.nombre_completo || 'N/A';
-            document.getElementById('h-rfc-curp').textContent = (data.RFC_CURP || '') + ' / ' + (data.CURP || 'N/A');
+            document.getElementById('h-rfc-curp').textContent = data.RFC_CURP || 'N/A';
             document.getElementById('h-telefono').textContent = data.Telefono_Principal || 'N/A';
             document.getElementById('h-correo').textContent = data.Correo || 'N/A';
             document.getElementById('h-banco').textContent = data.banco || 'N/A';
@@ -847,6 +871,23 @@ document.addEventListener('DOMContentLoaded', function() {
             abrirModalGestion(data, 'En Ruta'); 
         }
     @endif
+
+    // --- LÓGICA AUTO-ABRIR MODAL DESDE EL DASHBOARD ---
+    const urlParams = new URLSearchParams(window.location.search);
+    const idCuentaBuscada = urlParams.get('buscar_cuenta');
+
+    if (idCuentaBuscada) {
+        // Buscamos el botón de la cuenta específica
+        const btnGestionar = document.querySelector(`.btn-gestionar[data-id="${idCuentaBuscada}"]`);
+        if (btnGestionar) {
+            // Hacemos scroll hacia el botón por si hay muchos registros
+            btnGestionar.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            // Simulamos el clic con un pequeño retraso para asegurar que los elementos estén listos
+            setTimeout(() => {
+                btnGestionar.click();
+            }, 300);
+        }
+    }
 });
 </script>
 @endsection

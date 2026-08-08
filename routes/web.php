@@ -67,6 +67,11 @@ Route::post('/admin/delegacion/asignar-aleatorio', [DelegacionController::class,
 // 4. Módulo de Gestión de Deudores
 Route::get('/administrador-general/gestion-deudores', [GestionDeudoresController::class, 'index'])
     ->middleware('auth')->name('admin.gestion_deudores');
+
+// NUEVA RUTA PARA EXPORTAR EL HISTORIAL A EXCEL
+Route::get('/administrador-general/gestion-deudores/exportar', [GestionDeudoresController::class, 'exportarHistorialExcel'])
+    ->middleware('auth')->name('admin.gestion_deudores.exportar');
+
 Route::put('/administrador-general/gestion-deudores/{id}/reasignar', [GestionDeudoresController::class, 'reasignar'])
     ->name('gestion_deudores.reasignar');
 
@@ -84,8 +89,10 @@ Route::delete('/administrador-general/usuarios/eliminar/{id}', [GestionUsuarioCo
 Route::prefix('admin')->middleware(['auth'])->group(function () {
     // Promesas de Pago 
     Route::get('/promesas-pago', [AdminPromesaController::class, 'index'])->name('admin.promesas');
-    Route::post('/promesas-pago/{idCuenta}/pagar', [AdminPromesaController::class, 'marcarPagada'])->name('admin.promesas.pagar');
-    Route::post('/promesas-pago/{idCuenta}/incumplir', [AdminPromesaController::class, 'marcarIncumplida'])->name('admin.promesas.incumplir');
+    
+    // --- CORRECCIÓN: Se ajustaron los nombres de las rutas a .pagada y .incumplida ---
+    Route::post('/promesas-pago/{idCuenta}/pagada', [AdminPromesaController::class, 'marcarPagada'])->name('admin.promesas.pagada');
+    Route::post('/promesas-pago/{idCuenta}/incumplida', [AdminPromesaController::class, 'marcarIncumplida'])->name('admin.promesas.incumplida');
     
     // Rutas de Campo
     Route::get('/rutas', [AdminRutaController::class, 'index'])->name('admin.rutas');
