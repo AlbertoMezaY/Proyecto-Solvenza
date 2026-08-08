@@ -102,42 +102,44 @@
                 <p class="text-sm text-gray-500 mt-1">Selecciona las cuentas y asígnalas a los abogados correspondientes.</p>
             </div>
 
-            <!-- PANEL DE FILTROS DELEGACIÓN (Solo Banco y Orden) -->
-            <form method="GET" action="{{ route('admin.delegacion') }}" class="bg-[#121212] p-5 rounded-xl border border-gray-800 flex flex-wrap gap-4 items-end">
+            <!-- PANEL DE FILTROS DELEGACIÓN (Actualizado según instrucciones) -->
+            <form method="GET" action="{{ route('admin.delegacion') }}" class="bg-[#121212] p-5 rounded-xl border border-gray-800 flex flex-wrap gap-4 items-end w-full">
                 
-                <div class="w-48">
-                    <label class="text-xs font-bold text-gray-500 mb-2 block uppercase tracking-wider">BANCO</label>
-                    <select name="banco" class="w-full bg-black text-white border border-gray-700 rounded-lg p-2 text-sm focus:ring-blue-600 focus:border-blue-600">
-                        <option value="Todos" {{ ($filtros['banco'] ?? 'Todos') == 'Todos' ? 'selected' : '' }}>Todos</option>
-                        @if(isset($bancos))
-                            @foreach($bancos as $banco_db)
-                                <option value="{{ $banco_db }}" {{ ($filtros['banco'] ?? '') == $banco_db ? 'selected' : '' }}>{{ $banco_db }}</option>
-                            @endforeach
-                        @endif
-                    </select>
-                </div>
-                
-                <!-- ORDEN CORREGIDO (Buscar primero, luego Ordenar Por) -->
-                <div class="flex items-center gap-4 mt-auto">
-                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 h-[38px]">
-                        🔍 Buscar
-                    </button>
-                    
+                <!-- GRUPO IZQUIERDO: Banco + Botón Buscar + Botón Limpiar -->
+                <div class="flex flex-wrap items-end gap-4">
                     <div class="w-48">
-                        <label class="text-xs font-bold text-gray-500 mb-2 block uppercase tracking-wider">ORDENAR POR</label>
-                        <select name="ordenar_por" id="ordenar_por_select" class="w-full bg-black text-white border border-gray-700 rounded-lg p-2 text-sm focus:ring-blue-600 focus:border-blue-600">
-                            <option value="">Por Defecto</option>
-                            <option value="az" {{ ($filtros['ordenar_por'] ?? '') == 'az' ? 'selected' : '' }}>Nombre: A - Z</option>
-                            <option value="za" {{ ($filtros['ordenar_por'] ?? '') == 'za' ? 'selected' : '' }}>Nombre: Z - A</option>
-                            <option value="mayor_menor" {{ ($filtros['ordenar_por'] ?? '') == 'mayor_menor' ? 'selected' : '' }}>Deuda: Mayor a Menor</option>
-                            <option value="menor_mayor" {{ ($filtros['ordenar_por'] ?? '') == 'menor_mayor' ? 'selected' : '' }}>Deuda: Menor a Mayor</option>
+                        <label class="text-xs font-bold text-gray-500 mb-2 block uppercase tracking-wider">BANCO</label>
+                        <select name="banco" class="w-full bg-black text-white border border-gray-700 rounded-lg p-2 text-sm focus:ring-blue-600 focus:border-blue-600 h-[38px]">
+                            <option value="Todos" {{ ($filtros['banco'] ?? 'Todos') == 'Todos' ? 'selected' : '' }}>Todos</option>
+                            @if(isset($bancos))
+                                @foreach($bancos as $banco_db)
+                                    <option value="{{ $banco_db }}" {{ ($filtros['banco'] ?? '') == $banco_db ? 'selected' : '' }}>{{ $banco_db }}</option>
+                                @endforeach
+                            @endif
                         </select>
                     </div>
+                    
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2 h-[38px]">
+                        🔍 Buscar
+                    </button>
 
                     @if((isset($filtros['banco']) && $filtros['banco'] != 'Todos') || !empty($filtros['ordenar_por']))
                         <a href="{{ route('admin.delegacion') }}" class="text-xs text-gray-500 hover:text-white transition-colors h-[38px] flex items-center">Limpiar</a>
                     @endif
                 </div>
+                
+                <!-- GRUPO DERECHO: Ordenar Por (Enviado al extremo) -->
+                <div class="w-48 ml-auto">
+                    <label class="text-xs font-bold text-gray-500 mb-2 block uppercase tracking-wider">ORDENAR POR</label>
+                    <select name="ordenar_por" id="ordenar_por_select" class="w-full bg-black text-white border border-gray-700 rounded-lg p-2 text-sm focus:ring-blue-600 focus:border-blue-600 h-[38px]">
+                        <option value="">Por Defecto</option>
+                        <option value="az" {{ ($filtros['ordenar_por'] ?? '') == 'az' ? 'selected' : '' }}>Nombre: A - Z</option>
+                        <option value="za" {{ ($filtros['ordenar_por'] ?? '') == 'za' ? 'selected' : '' }}>Nombre: Z - A</option>
+                        <option value="mayor_menor" {{ ($filtros['ordenar_por'] ?? '') == 'mayor_menor' ? 'selected' : '' }}>Deuda: Mayor a Menor</option>
+                        <option value="menor_mayor" {{ ($filtros['ordenar_por'] ?? '') == 'menor_mayor' ? 'selected' : '' }}>Deuda: Menor a Mayor</option>
+                    </select>
+                </div>
+
             </form>
 
             <!-- FORMULARIO PARA ASIGNAR -->

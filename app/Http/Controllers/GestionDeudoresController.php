@@ -44,14 +44,12 @@ class GestionDeudoresController extends Controller
                     ->orderByDesc('Fecha_Hora')
                     ->limit(1),
 
-                // NUEVO: Subconsulta para obtener la Quita Máxima (el Monto_Descuento más alto)
-                // OJO: Si tu tabla no se llama 'quitas', cambia el nombre aquí
+                // Subconsulta para obtener la Quita Máxima (el Monto_Descuento más alto)
                 'quita_maxima_calculada' => DB::table('acuerdos_quita') 
                     ->select(DB::raw('MAX(Monto_Descuento)'))
                     ->whereColumn('acuerdos_quita.ID_Cuenta', 'cuentas_deuda.ID_Cuenta'),
 
-                // NUEVO: Subconsulta para obtener la Quita Mínima (el Monto_Descuento más bajo)
-                // OJO: Si tu tabla no se llama 'quitas', cambia el nombre aquí
+                // Subconsulta para obtener la Quita Mínima (el Monto_Descuento más bajo)
                 'quita_minima_calculada' => DB::table('acuerdos_quita') 
                     ->select(DB::raw('MIN(Monto_Descuento)'))
                     ->whereColumn('acuerdos_quita.ID_Cuenta', 'cuentas_deuda.ID_Cuenta')
@@ -134,5 +132,79 @@ class GestionDeudoresController extends Controller
         ]);
 
         return back()->with('success', 'Cuenta reasignada al nuevo usuario y guardada en el historial correctamente.');
+    }
+
+    // MÉTODO ACTUALIZADO PARA DESCARGAR EN FORMATO .XLS
+    public function exportarHistorialExcel()
+    {
+        // Consulta para obtener la información con los nombres reales en lugar de IDs
+        $gestiones = DB::table('historial_gestiones')
+            ->leftJoin('cuentas_deuda', 'historial_gestiones.ID_Cuenta', '=', 'cuentas_deuda.ID_Cuenta')
+            ->leftJoin('deudores', 'cuentas_deuda.ID_Deudor', '=', 'deudores.ID_Deudor')
+            ->leftJoin('usuarios', 'historial_gestiones.ID_Usuario', '=', 'usuarios.ID_Usuario')
+            ->leftJoin('catalogo_estatus as estatus_inicial', 'historial_gestiones.id_estatus_inicial', '=', 'estatus_inicial.ID_Estatus')
+            ->leftJoin('catalogo_estatus as estatus_final', 'historial_gestiones.id_estatus_final', '=', 'estatus_final.ID_Estatus')
+            ->select(
+                'historial_gestiones.ID_Gestion',
+                'deudores.Nombre_Completo as Nombre_Deudor',
+                'cuentas_deuda.Banco_Origen',
+                'usuarios.Nombre as Nombre_Usuario',
+                'historial_gestiones.Fecha_Hora',
+                'historial_gestiones.Tipo_Contacto',
+                'historial_gestiones.comentarios',
+                'estatus_inicial.Nombre_Estatus as Estatus_Inicial',
+                'estatus_final.Nombre_Estatus as Estatus_Final',
+                'historial_gestiones.created_at',
+                'historial_gestiones.updated_at'
+            )
+            ->orderBy('historial_gestiones.Fecha_Hora', 'desc')
+            ->get();
+
+        $fileName = 'historial_gestiones_' . date('Y-m-d_H-i-s') . '.xls';
+
+        // Construimos la tabla HTML que Excel leerá como hoja de cálculo
+        $html = '<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />';
+        $html .= '<table border="1" cellpadding="5" cellspacing="0">';
+        
+        // Encabezados con estilos básicos para Excel
+        $html .= '<thead><tr>';
+        $html .= '<th style="background-color:#16a34a; color:#ffffff; font-weight:bold;">ID Gesti&oacute;n</th>';
+        $html .= '<th style="background-color:#16a34a; color:#ffffff; font-weight:bold;">Deudor (Cuenta)</th>';
+        $html .= '<th style="background-color:#16a34a; color:#ffffff; font-weight:bold;">Banco</th>';
+        $html .= '<th style="background-color:#16a34a; color:#ffffff; font-weight:bold;">Usuario (Gestor)</th>';
+        $html .= '<th style="background-color:#16a34a; color:#ffffff; font-weight:bold;">Fecha y Hora</th>';
+        $html .= '<th style="background-color:#16a34a; color:#ffffff; font-weight:bold;">Tipo de Contacto</th>';
+        $html .= '<th style="background-color:#16a34a; color:#ffffff; font-weight:bold;">Comentarios</th>';
+        $html .= '<th style="background-color:#16a34a; color:#ffffff; font-weight:bold;">Estatus Inicial</th>';
+        $html .= '<th style="background-color:#16a34a; color:#ffffff; font-weight:bold;">Estatus Final</th>';
+        $html .= '<th style="background-color:#16a34a; color:#ffffff; font-weight:bold;">Fecha de Creaci&oacute;n</th>';
+        $html .= '<th style="background-color:#16a34a; color:#ffffff; font-weight:bold;">Fecha de Actualizaci&oacute;n</th>';
+        $html .= '</tr></thead>';
+        
+        $html .= '<tbody>';
+        
+        // Iteramos los datos
+        foreach ($gestiones as $row) {
+            $html .= '<tr>';
+            $html .= '<td>' . $row->ID_Gestion . '</td>';
+            $html .= '<td>' . ($row->Nombre_Deudor ?? 'N/A') . '</td>';
+            $html .= '<td>' . ($row->Banco_Origen ?? 'N/A') . '</td>';
+            $html .= '<td>' . ($row->Nombre_Usuario ?? 'N/A') . '</td>';
+            $html .= '<td>' . $row->Fecha_Hora . '</td>';
+            $html .= '<td>' . $row->Tipo_Contacto . '</td>';
+            $html .= '<td>' . $row->comentarios . '</td>';
+            $html .= '<td>' . ($row->Estatus_Inicial ?? 'N/A') . '</td>';
+            $html .= '<td>' . ($row->Estatus_Final ?? 'N/A') . '</td>';
+            $html .= '<td>' . $row->created_at . '</td>';
+            $html .= '<td>' . $row->updated_at . '</td>';
+            $html .= '</tr>';
+        }
+
+        $html .= '</tbody></table>';
+
+        // Retornamos la respuesta forzando los headers para Excel
+        return response($html)
+            ->header('Content-Type', 'application/vnd.ms-excel; charset=UTF-8')
+            ->header('Content-Disposition', 'attachment; filename="' . $fileName . '"');
     }
 }
