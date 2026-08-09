@@ -11,11 +11,13 @@
     <!-- Menú Lateral -->
     <aside class="w-64 bg-[#121212] border-r border-gray-800 flex flex-col justify-between hidden md:flex">
         <div>
-            <div class="p-6 border-b border-gray-800">
-                <h2 class="text-xl font-bold tracking-widest text-white">SOLVENZA</h2>
-                <p class="text-[10px] text-gray-500 uppercase tracking-wider mt-1">Módulo Administrativo</p>
+           <div class="p-6 border-b border-gray-800 flex items-center gap-3">
+                <img src="{{ asset('img/logo.jpeg') }}" alt="Logo Solvenza" style="width: 50px; height: auto;">
+                <div>
+                    <h2 class="text-xl font-bold tracking-widest text-white">SOLVENZA</h2>
+                    <p class="text-[10px] text-gray-500 uppercase tracking-wider mt-1">Módulo Administrativo</p>
+                </div>
             </div>
-
            <nav class="p-4 space-y-2">
                 <a href="{{ route('admin.dashboard') }}" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-[#1a1a1a] px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-300">
                     <span>📊</span>

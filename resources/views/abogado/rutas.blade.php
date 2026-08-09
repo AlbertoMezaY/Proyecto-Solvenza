@@ -4,15 +4,35 @@
 <div class="p-6 relative">
     
     @if(session('success'))
-        <div class="mb-4 p-4 bg-green-900/50 border border-green-500 text-green-300 rounded">
+        <div id="alerta-exito" class="mb-4 p-4 bg-green-900/50 border border-green-500 text-green-300 rounded transition-opacity duration-1000">
             {{ session('success') }}
         </div>
     @endif
+    
     @if(session('error'))
-        <div class="mb-4 p-4 bg-red-900/50 border border-red-500 text-red-300 rounded">
+        <div id="alerta-error" class="mb-4 p-4 bg-red-900/50 border border-red-500 text-red-300 rounded transition-opacity duration-1000">
             {{ session('error') }}
         </div>
     @endif
+
+    <!-- Script para ocultar las alertas a los 5 segundos -->
+    <script>
+        setTimeout(function() {
+            let alertas = ['alerta-exito', 'alerta-error'];
+            
+            alertas.forEach(function(id) {
+                let alerta = document.getElementById(id);
+                if (alerta) {
+                    // Vuelve transparente el div suavemente
+                    alerta.style.opacity = '0';
+                    // Espera 1 segundo a que termine la animación y lo desaparece
+                    setTimeout(function() {
+                        alerta.style.display = 'none';
+                    }, 1000);
+                }
+            });
+        }, 5000);
+    </script>
 
     <div class="mb-6">
         <h1 class="text-2xl font-bold text-white">Rutas de Campo</h1>
