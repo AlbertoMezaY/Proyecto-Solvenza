@@ -58,7 +58,8 @@ class GestionDeudoresController extends Controller
         // 3. Filtros
         if ($request->filled('nombre')) {
             $query->whereHas('deudor', function($q) use ($request) {
-                $q->where('Nombre_Completo', 'LIKE', '\%' .$request->nombre . '%');
+                // CORRECCIÓN: Se eliminó la barra invertida antes del comodín '%'
+                $q->where('Nombre_Completo', 'LIKE', '%' . $request->nombre . '%');
             });
         }
 

@@ -84,12 +84,14 @@
             
             <!-- ALERTS -->
             @if(session('success'))
-                <div class="bg-emerald-900/50 border border-emerald-500 text-emerald-200 px-4 py-3 rounded-lg relative" role="alert">
+                <!-- Modificación: Se agregó la clase 'auto-dismiss-alert' -->
+                <div class="bg-emerald-900/50 border border-emerald-500 text-emerald-200 px-4 py-3 rounded-lg relative auto-dismiss-alert" role="alert">
                     <span class="block sm:inline">{{ session('success') }}</span>
                 </div>
             @endif
             @if(session('error'))
-                <div class="bg-red-900/50 border border-red-500 text-red-200 px-4 py-3 rounded-lg relative" role="alert">
+                <!-- Modificación: Se agregó la clase 'auto-dismiss-alert' -->
+                <div class="bg-red-900/50 border border-red-500 text-red-200 px-4 py-3 rounded-lg relative auto-dismiss-alert" role="alert">
                     <span class="block sm:inline">{{ session('error') }}</span>
                 </div>
             @endif
@@ -156,8 +158,20 @@
                                         $ {{ number_format($promesa->Monto_Acordado ?? 0, 2) }}
                                     </td>
                                     
-                                    <td class="px-6 py-4 text-gray-300">
-                                        {{ isset($promesa->Fecha_Limite) ? \Carbon\Carbon::parse($promesa->Fecha_Limite)->format('d/m/Y') : 'N/D' }}
+                                    <!-- CELDA MODIFICADA: FECHA ACORDADA + DÍAS RESTANTES -->
+                                    <td class="px-6 py-4">
+                                        <div class="text-gray-300">
+                                            {{ isset($promesa->Fecha_Limite) ? \Carbon\Carbon::parse($promesa->Fecha_Limite)->format('d/m/Y') : 'N/D' }}
+                                        </div>
+                                        @if(isset($promesa->dias_restantes) && ($promesa->Estatus_Promesa ?? '') != 'Cumplida' && ($promesa->Estatus_Promesa ?? '') != 'Rota')
+                                            @if($promesa->dias_restantes > 0)
+                                                <div class="text-[10px] text-blue-400 mt-0.5 font-medium">Faltan {{ $promesa->dias_restantes }} días</div>
+                                            @elseif($promesa->dias_restantes == 0)
+                                                <div class="text-[10px] text-yellow-500 mt-0.5 font-bold">Vence hoy</div>
+                                            @else
+                                                <div class="text-[10px] text-red-500 mt-0.5 font-bold">Vencida hace {{ abs($promesa->dias_restantes) }} días</div>
+                                            @endif
+                                        @endif
                                     </td>
 
                                     <td class="px-6 py-4 text-gray-400">{{ $promesa->usuario_gestor ?? 'Sin Asignar' }}</td>
@@ -344,6 +358,24 @@
         function closeActionModal() {
             document.getElementById('actionModal').classList.add('hidden');
         }
+
+        // Modificación: Script para ocultar las alertas automáticamente después de 5 segundos
+        document.addEventListener('DOMContentLoaded', function() {
+            const alerts = document.querySelectorAll('.auto-dismiss-alert');
+            
+            alerts.forEach(function(alert) {
+                setTimeout(function() {
+                    // Aplicar una transición suave para la opacidad
+                    alert.style.transition = 'opacity 0.5s ease';
+                    alert.style.opacity = '0';
+                    
+                    // Eliminar el elemento del DOM después de que termine la transición
+                    setTimeout(function() {
+                        alert.remove();
+                    }, 500);
+                }, 5000); // 5000 milisegundos = 5 segundos
+            });
+        });
     </script>
 </body>
 </html>
