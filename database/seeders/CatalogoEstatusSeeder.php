@@ -11,7 +11,7 @@ class CatalogoEstatusSeeder extends Seeder
     {
         $estatus = [
             ['ID_Estatus' => 1, 'Nombre_Estatus' => 'Sin Gestionar', 'ID_Etapa' => 1, 'Descripcion_Accion' => 'Cuenta nueva. Acción: Asigna a la cola telefónica.'],
-            ['ID_Estatus' => 2, 'Nombre_Estatus' => 'Buzón', 'ID_Etapa' => 1, 'Descripcion_Accion' => 'Timbra pero no responden. Acción: Mantiene en cobr...'],
+            ['ID_Estatus' => 2, 'Nombre_Estatus' => 'No Contesta / Buzón', 'ID_Etapa' => 1, 'Descripcion_Accion' => 'Timbra pero no responden. Acción: Mantiene en cobr...'],
             ['ID_Estatus' => 3, 'Nombre_Estatus' => 'Cuelga la Llamada', 'ID_Etapa' => 1, 'Descripcion_Accion' => 'Contesta pero cuelga. Acción: Mantiene en cobranza...'],
             ['ID_Estatus' => 4, 'Nombre_Estatus' => 'Recado con Tercero', 'ID_Etapa' => 1, 'Descripcion_Accion' => 'Se dejó recado. Acción: Pausa 24 horas y regresa a...'],
             ['ID_Estatus' => 5, 'Nombre_Estatus' => 'Teléfonos Inválidos', 'ID_Etapa' => 1, 'Descripcion_Accion' => 'Los teléfonos rebotan. Acción: Sale del teléfono y...'],

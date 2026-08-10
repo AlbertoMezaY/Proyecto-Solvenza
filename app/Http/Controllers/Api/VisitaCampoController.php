@@ -310,6 +310,49 @@ class VisitaCampoController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * Actualizar observaciones o resultado de una visita de campo
+     */
+    public function actualizarVisita(Request $request, $id)
+    {
+        try {
+            // Buscar por el identificador de la visita
+            $visita = VisitaCampo::find($id);
+
+            if (!$visita) {
+                return response()->json([
+                    'status'  => 'error',
+                    'message' => 'Visita no encontrada.'
+                ], 404);
+            }
+
+            // Actualizar Observaciones si fueron enviadas
+            if ($request->has('observaciones')) {
+                $visita->Observaciones = $request->observaciones;
+            }
+
+            // Actualizar resultado si es numérico (ID_Estatus)
+            if ($request->has('resultado') && is_numeric($request->resultado)) {
+                $visita->ID_Resultado = $request->resultado;
+            }
+
+            $visita->save();
+
+            return response()->json([
+                'status'  => 'success',
+                'message' => 'Visita actualizada correctamente.',
+                'data'    => $visita
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Error al actualizar la visita.',
+                'error'   => $e->getMessage()
+            ], 500);
+        }
+    }
 }
 
    
