@@ -3,20 +3,20 @@
 @section('content')
 <div class="p-6 relative">
     
-    @if(session('success'))
-        <div class="mb-4 p-4 bg-green-900/50 border border-green-500 text-green-300 rounded">
+   @if(session('success'))
+        <div id="alerta-exito" class="mb-4 p-4 bg-green-900/50 border border-green-500 text-green-300 rounded transition-opacity duration-1000">
             {{ session('success') }}
         </div>
     @endif
 
     @if(session('error'))
-        <div class="mb-4 p-4 bg-red-900/50 border border-red-500 text-red-300 rounded">
+        <div id="alerta-error-sesion" class="mb-4 p-4 bg-red-900/50 border border-red-500 text-red-300 rounded transition-opacity duration-1000">
             {{ session('error') }}
         </div>
     @endif
 
     @if ($errors->any())
-        <div class="mb-4 p-4 bg-red-900/50 border border-red-500 text-red-300 rounded">
+        <div id="alerta-errores" class="mb-4 p-4 bg-red-900/50 border border-red-500 text-red-300 rounded transition-opacity duration-1000">
             <ul class="list-disc pl-5">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -24,6 +24,24 @@
             </ul>
         </div>
     @endif
+
+    <!-- Script unificado para ocultar cualquier alerta de esta vista a los 5 segundos -->
+    <script>
+        setTimeout(function() {
+            // Ponemos los IDs de las 3 posibles alertas
+            let alertas = ['alerta-exito', 'alerta-error-sesion', 'alerta-errores'];
+            
+            alertas.forEach(function(id) {
+                let alerta = document.getElementById(id);
+                if (alerta) {
+                    alerta.style.opacity = '0';
+                    setTimeout(function() {
+                        alerta.style.display = 'none';
+                    }, 1000);
+                }
+            });
+        }, 5000);
+    </script>
 
     <div class="mb-6">
         <h1 class="text-2xl font-bold text-white">Gestión de Deudores</h1>

@@ -11,9 +11,12 @@
     <!-- BARRA LATERAL -->
     <aside class="w-64 bg-[#121212] border-r border-gray-800 flex flex-col justify-between hidden md:flex fixed h-full z-10">
         <div>
-            <div class="p-6 border-b border-gray-800">
-                <h2 class="text-xl font-bold tracking-widest text-white">SOLVENZA</h2>
-                <p class="text-[10px] text-gray-500 uppercase tracking-wider mt-1">Módulo Administrativo</p>
+           <div class="p-6 border-b border-gray-800 flex items-center gap-3">
+                <img src="{{ asset('img/logo.jpeg') }}" alt="Logo Solvenza" style="width: 50px; height: auto;">
+                <div>
+                    <h2 class="text-xl font-bold tracking-widest text-white">SOLVENZA</h2>
+                    <p class="text-[10px] text-gray-500 uppercase tracking-wider mt-1">Módulo Administrativo</p>
+                </div>
             </div>
 
             <nav class="p-4 space-y-2">

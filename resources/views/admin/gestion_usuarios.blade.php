@@ -11,9 +11,12 @@
     <!-- BARRA LATERAL -->
     <aside class="w-64 bg-[#121212] border-r border-gray-800 flex flex-col justify-between hidden md:flex">
         <div>
-            <div class="p-6 border-b border-gray-800">
-                <h2 class="text-xl font-bold tracking-widest text-white">SOLVENZA</h2>
-                <p class="text-[10px] text-gray-500 uppercase tracking-wider mt-1">Módulo Administrativo</p>
+           <div class="p-6 border-b border-gray-800 flex items-center gap-3">
+                <img src="{{ asset('img/logo.jpeg') }}" alt="Logo Solvenza" style="width: 50px; height: auto;">
+                <div>
+                    <h2 class="text-xl font-bold tracking-widest text-white">SOLVENZA</h2>
+                    <p class="text-[10px] text-gray-500 uppercase tracking-wider mt-1">Módulo Administrativo</p>
+                </div>
             </div>
 
             <nav class="p-4 space-y-2">
@@ -98,30 +101,52 @@
 
             <!-- SECCIÓN DE ALERTAS -->
             @if(session('success'))
-                <div id="alerta-exito" class="bg-green-500/20 border border-green-500/50 text-green-400 p-4 rounded-lg text-sm font-semibold flex items-center space-x-3 transition-opacity duration-1000">
-                    <span class="text-lg">✅</span> <span>{{ session('success') }}</span>
-                </div>
-                
-                <script>
-                    setTimeout(function() {
-                        let alerta = document.getElementById('alerta-exito');
-                        if (alerta) {
-                            alerta.style.opacity = '0';
-                            setTimeout(() => alerta.remove(), 1000);
-                        }
-                    }, 10000);
-                </script>
+              <div id="alerta-exito" class="bg-green-500/20 border border-green-500/50 text-green-400 p-4 rounded-lg text-sm font-semibold flex items-center space-x-3 transition-opacity duration-1000">
+    <span class="text-lg">✅</span> <span>{{ session('success') }}</span>
+</div>
+
+<!-- Script para ocultar la alerta después de 5 segundos -->
+<script>
+    setTimeout(function() {
+        let alerta = document.getElementById('alerta-exito');
+        if (alerta) {
+            // Paso 1: Vuelve transparente el div suavemente (gracias a tu clase duration-1000)
+            alerta.style.opacity = '0';
+            
+            // Paso 2: Espera 1 segundo a que termine la animación y lo desaparece para que no ocupe espacio
+            setTimeout(function() {
+                alerta.style.display = 'none';
+            }, 1000);
+        }
+    }, 5000); // 5000 milisegundos = 5 segundos exactos
+</script>
             @endif
 
-            @if($errors->any())
-                <div class="bg-red-500/20 border border-red-500/50 text-red-400 p-4 rounded-lg text-sm font-semibold flex flex-col space-y-1">
-                    @foreach($errors->all() as $error)
-                        <div class="flex items-center space-x-3">
-                            <span class="text-lg">❌</span> <span>{{ $error }}</span>
-                        </div>
-                    @endforeach
-                </div>
-            @endif
+          @if($errors->any())
+    <div id="alerta-error" class="bg-red-500/20 border border-red-500/50 text-red-400 p-4 rounded-lg text-sm font-semibold flex flex-col space-y-1 transition-opacity duration-1000">
+        @foreach($errors->all() as $error)
+            <div class="flex items-center space-x-3">
+                <span class="text-lg">❌</span> <span>{{ $error }}</span>
+            </div>
+        @endforeach
+    </div>
+@endif
+
+<!-- Script para ocultar la alerta de errores después de 5 segundos -->
+<script>
+    setTimeout(function() {
+        let alertaError = document.getElementById('alerta-error');
+        if (alertaError) {
+            // Vuelve transparente el div suavemente
+            alertaError.style.opacity = '0';
+            
+            // Espera 1 segundo a que termine la animación y lo desaparece
+            setTimeout(function() {
+                alertaError.style.display = 'none';
+            }, 1000);
+        }
+    }, 5000); // Se oculta a los 5 segundos exactos
+</script>
 
             <!-- TABLA DE USUARIOS DINÁMICA -->
             <div class="bg-[#121212] border border-gray-800 rounded-xl overflow-hidden mb-6">

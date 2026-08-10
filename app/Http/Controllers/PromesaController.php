@@ -12,23 +12,23 @@ class PromesaController extends Controller
 {
     public function index(Request $request)
     {
-        // Subconsulta para extraer los límites de quitas basados en los porcentajes guardados[cite: 2]
+        // Subconsulta para extraer los límites de quitas basados en los porcentajes guardados[cite: 19]
         $subqueryQuitas = DB::table('acuerdos_quita')
             ->select(
                 'ID_Cuenta',
                 DB::raw('MAX(Porcentaje) as porcentaje_maximo'),
                 DB::raw('MIN(Porcentaje) as porcentaje_minimo'),
-                DB::raw('MIN(Monto_Descuento) as pago_minimo'), // Mayor % descuento = Menor monto a pagar[cite: 2]
-                DB::raw('MAX(Monto_Descuento) as pago_maximo')  // Menor % descuento = Mayor monto a pagar[cite: 2]
+                DB::raw('MIN(Monto_Descuento) as pago_minimo'), 
+                DB::raw('MAX(Monto_Descuento) as pago_maximo')  
             )
             ->groupBy('ID_Cuenta');
 
-        // Subconsulta para traer el último comentario de la gestión[cite: 2]
+        // Subconsulta para traer el último comentario de la gestión[cite: 19]
         $subqueryComentarios = DB::table('historial_gestiones as h1')
             ->select('h1.ID_Cuenta', 'h1.comentarios as ultimo_comentario')
             ->whereRaw('h1.ID_Gestion = (SELECT MAX(h2.ID_Gestion) FROM historial_gestiones as h2 WHERE h2.ID_Cuenta = h1.ID_Cuenta)');
 
-        // Cruzamos toda la información necesaria (vista global para administrador)[cite: 2]
+        // Cruzamos toda la información necesaria (vista global para administrador)[cite: 19]
         $query = DB::table('promesas_pago')
             ->join('cuentas_deuda', 'promesas_pago.ID_Cuenta', '=', 'cuentas_deuda.ID_Cuenta')
             ->join('deudores', 'cuentas_deuda.ID_Deudor', '=', 'deudores.ID_Deudor')
@@ -70,14 +70,14 @@ class PromesaController extends Controller
                 'catalogo_buckets.Nombre_Bucket'
             );
 
-        // --- FILTROS ---[cite: 2]
+        // --- FILTROS ---[cite: 19]
         if ($request->filled('estatus_promesa') && $request->estatus_promesa !== 'Todos') {
             if ($request->estatus_promesa == 'Cumplida') {
-                $query->where('cuentas_deuda.ID_Estatus', 18); // 18 = Pagada[cite: 2]
+                $query->where('cuentas_deuda.ID_Estatus', 18); 
             } elseif ($request->estatus_promesa == 'Rota') {
-                $query->where('cuentas_deuda.ID_Estatus', 8); // 8 = Promesa Rota[cite: 1, 2]
+                $query->where('cuentas_deuda.ID_Estatus', 8); 
             } elseif ($request->estatus_promesa == 'Pendiente') {
-                $query->whereNotIn('cuentas_deuda.ID_Estatus', [8, 18]); // Excluimos Rota y Pagada[cite: 1, 2]
+                $query->whereNotIn('cuentas_deuda.ID_Estatus', [8, 18]); 
             }
         } else {
             if (!$request->filled('estatus_promesa')) {
@@ -93,10 +93,10 @@ class PromesaController extends Controller
             $query->whereDate('promesas_pago.Fecha_Limite', $request->fecha_promesa);
         }
 
-        // Paginamos[cite: 2]
+        // Paginamos[cite: 19]
         $promesas = $query->orderBy('promesas_pago.Fecha_Limite', 'asc')->paginate(15);
 
-        // --- ADECUACIONES Y CORRECCIONES ---[cite: 2]
+        // --- ADECUACIONES Y CORRECCIONES ---[cite: 19]
         $promesas->getCollection()->transform(function ($promesa) {
             $deuda = (float) $promesa->deuda_total;
             $pago_acordado = (float) $promesa->Monto_Acordado;
@@ -115,6 +115,15 @@ class PromesaController extends Controller
                 $promesa->Estatus_Promesa = 'Rota';
             } else {
                 $promesa->Estatus_Promesa = 'Pendiente';
+            }
+
+            // NUEVO: Calcular los días restantes usando Carbon[cite: 19]
+            if (isset($promesa->Fecha_Limite)) {
+                $fechaLimite = \Carbon\Carbon::parse($promesa->Fecha_Limite)->startOfDay();
+                $hoy = \Carbon\Carbon::now()->startOfDay();
+                $promesa->dias_restantes = $hoy->diffInDays($fechaLimite, false); // false permite negativos si ya se pasó[cite: 19]
+            } else {
+                $promesa->dias_restantes = null;
             }
 
             if (!empty($promesa->documento)) {
@@ -139,11 +148,9 @@ class PromesaController extends Controller
             $cuenta = DB::table('cuentas_deuda')->where('ID_Cuenta', $idCuenta)->first();
             $estatusInicial = $cuenta ? $cuenta->ID_Estatus : null;
             
-            // Validamos que se reciba el comentario del modal.
             $comentario = $request->input('comentario');
             $comentarioFinal = $comentario ? "Liquidación (Admin): " . $comentario : 'El cliente cumplió con la promesa de pago. Cuenta liquidada (Registrado por Admin).';
 
-            // 1. Actualizar cuenta a Pagada (ID 18) y dejar saldos en 0[cite: 2]
             DB::table('cuentas_deuda')
                 ->where('ID_Cuenta', $idCuenta)
                 ->update([
@@ -156,16 +163,14 @@ class PromesaController extends Controller
                     'updated_at' => now()
                 ]);
                 
-            // Actualizar la promesa a cumplida en lugar de borrarla para tener registro histórico[cite: 2]
             DB::table('promesas_pago')->where('ID_Cuenta', $idCuenta)->update(['Cumplida' => 1]);
 
-            // 2. Registrar en historial de gestiones[cite: 2]
             DB::table('historial_gestiones')->insert([
                 'ID_Cuenta' => $idCuenta,
                 'ID_Usuario' => Auth::id(),
                 'Fecha_Hora' => now(),
                 'Tipo_Contacto' => 'Liquidación',
-                'comentarios' => $comentarioFinal, // Insertamos el comentario del modal
+                'comentarios' => $comentarioFinal, 
                 'id_estatus_inicial' => $estatusInicial,
                 'id_estatus_final' => 18,
                 'created_at' => now(),
@@ -196,11 +201,9 @@ class PromesaController extends Controller
                 throw new \Exception("El estatus 'Promesa Rota' no está configurado en el catálogo.");
             }
 
-            // Validamos que se reciba el comentario del modal.
             $comentario = $request->input('comentario');
             $comentarioFinal = $comentario ? "Incumplimiento (Admin): " . $comentario : 'El cliente no cumplió con el acuerdo en la fecha establecida. Se marca como Promesa Rota (Gestión Admin).';
 
-            // 1. Actualizar estatus a Promesa Rota[cite: 2]
             DB::table('cuentas_deuda')
                 ->where('ID_Cuenta', $idCuenta)
                 ->update([
@@ -209,13 +212,12 @@ class PromesaController extends Controller
                     'updated_at' => now()
                 ]);
 
-            // 3. Registrar en historial[cite: 2]
             DB::table('historial_gestiones')->insert([
                 'ID_Cuenta' => $idCuenta,
                 'ID_Usuario' => Auth::id(),
                 'Fecha_Hora' => now(),
                 'Tipo_Contacto' => 'Gestión General',
-                'comentarios' => $comentarioFinal, // Insertamos el comentario del modal
+                'comentarios' => $comentarioFinal, 
                 'id_estatus_inicial' => $estatusInicial,
                 'id_estatus_final' => $estatusRota->ID_Estatus,
                 'created_at' => now(),

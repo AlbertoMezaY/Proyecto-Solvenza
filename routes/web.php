@@ -19,9 +19,7 @@ use App\Http\Controllers\PromesaController as AdminPromesaController;
 use App\Http\Controllers\RutaController as AdminRutaController;
 
 // Vista de bienvenida
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', [AuthController::class, 'showAuthForm']);
 
 // --- ACCIONES DE AUTENTICACIÓN ---
 Route::get('/login', [AuthController::class, 'showAuthForm'])->name('login');

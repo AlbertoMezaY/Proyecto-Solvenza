@@ -37,7 +37,10 @@
 <body class="bg-black text-gray-200 min-h-screen flex items-center justify-center font-sans selection:bg-gray-700 selection:text-white relative overflow-x-hidden">
 
     <div class="w-full max-w-md mx-4 z-10 relative">
-        <div class="text-center mb-8">
+       <div class="text-center mb-8">
+            <!-- Logo agregado aquí -->
+            <img src="{{ asset('img/logo.jpeg') }}" alt="Logo Solvenza" class="mx-auto mb-4" style="width: 80px; height: auto;">
+            
             <h1 class="text-3xl font-bold tracking-widest text-white mb-2">SOLVENZA</h1>
             <p class="text-xs tracking-wider text-gray-500 uppercase">Sistema de Gestión de Cartera Vencida</p>
         </div>
